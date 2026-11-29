@@ -1,5 +1,5 @@
-const FILMS_URL = "./films.json";
-const PUZZLES_URL = "./puzzles.json";
+const FILMS_URL = "data/films.json";
+const PUZZLES_URL = "data/puzzles.json";
 
 const MAX_GUESSES = 8;
 

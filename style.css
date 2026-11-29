@@ -1404,3 +1404,20 @@ body {
     font-size: 12px;
   }
 }
+
+/* Keep RUNTIME and YEAR labels inline with descriptions */
+
+.instruction-color-item p {
+  display: block;
+  margin: 4px 0;
+  line-height: 1.6;
+}
+
+.instruction-color-item p strong {
+  display: inline !important;
+  color: #c0c0c0;
+  font-size: inherit;
+  letter-spacing: 0;
+  margin: 0;
+  font-weight: 700;
+}

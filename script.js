@@ -13,6 +13,12 @@ let guesses = [];
 let gameEnded = false;
 let currentPuzzleDate = "";
 
+const STORAGE_KEY = "wordelikula_progress_v1";
+
+/* --------------------------------------------------
+   DOM ELEMENTS
+-------------------------------------------------- */
+
 const searchInput = document.getElementById("film-search");
 const suggestions = document.getElementById("suggestions");
 const resultsBody = document.getElementById("results-body");
@@ -23,8 +29,6 @@ const winSection = document.getElementById("win-section");
 
 const guessCountElement = document.getElementById("guess-count");
 const puzzleDateElement = document.getElementById("puzzle-date");
-
-const STORAGE_KEY = "wordelikula_progress_v1";
 
 /* --------------------------------------------------
    DATA HELPERS
@@ -292,17 +296,15 @@ function loadPuzzle(puzzle) {
   currentPuzzle = puzzle;
   currentPuzzleDate = puzzle.date;
 
-  const puzzleFilmId = String(puzzle.filmId);
-
   answer = films.find(
-    film => getFilmId(film) === puzzleFilmId
+    film => getFilmId(film) === String(puzzle.filmId)
   );
 
   if (!answer) {
     puzzleDateElement.textContent = "PUZZLE FILM NOT FOUND";
 
     message.textContent =
-      `No film found with ID ${puzzleFilmId}. Check films.json.`;
+      `No film found with ID ${puzzle.filmId}. Check films.json.`;
 
     searchInput.disabled = true;
     return;
@@ -330,7 +332,6 @@ function loadPuzzle(puzzle) {
 
   renderEmptyRows();
 
-  // Restore saved answers.
   restoreProgress(puzzle);
 }
 
@@ -567,6 +568,51 @@ function compareRuntime(guessFilm, answerFilm) {
 }
 
 /* --------------------------------------------------
+   COMMON ACTOR COMPARISON
+-------------------------------------------------- */
+
+function compareActors(guessFilm, answerFilm) {
+  const guessCast = getCast(guessFilm);
+  const answerCast = getCast(answerFilm);
+
+  const commonActors = intersectValues(
+    guessCast,
+    answerCast
+  );
+
+  // Check whether every cast member is shared.
+  const allCastMatch =
+    guessCast.length > 0 &&
+    answerCast.length > 0 &&
+    guessCast.length === answerCast.length &&
+    commonActors.length === answerCast.length;
+
+  if (allCastMatch) {
+    return {
+      status: "exact",
+      value: "EVERYONE",
+      subtitle: "ALL CAST MEMBERS MATCH"
+    };
+  }
+
+  // Some cast members are shared.
+  if (commonActors.length > 0) {
+    return {
+      status: "exact",
+      value: commonActors.join(", "),
+      subtitle: "COMMON ACTORS"
+    };
+  }
+
+  // No common actors.
+  return {
+    status: "no-match",
+    value: "-",
+    subtitle: "NO COMMON ACTOR"
+  };
+}
+
+/* --------------------------------------------------
    CREATE TABLE CELLS
 -------------------------------------------------- */
 
@@ -627,9 +673,10 @@ function renderGuess(guessFilm) {
     answer
   );
 
-  const actors = compareList(
-    getCast(guessFilm),
-    getCast(answer)
+  // NEW COMMON ACTOR LOGIC
+  const actors = compareActors(
+    guessFilm,
+    answer
   );
 
   const production = compareList(
@@ -750,7 +797,6 @@ function showFinishedScreen(won) {
 function finishGame(won) {
   gameEnded = true;
 
-  // Save completed result and all guesses.
   saveCurrentProgress(true, won);
 
   showFinishedScreen(won);
@@ -781,6 +827,7 @@ document.getElementById("shareBtn").addEventListener(
         });
       } else {
         await navigator.clipboard.writeText(result);
+
         message.textContent =
           "Result copied to clipboard!";
       }

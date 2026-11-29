@@ -13,7 +13,10 @@ let answer = null;
 let guesses = [];
 let gameOver = false;
 
+// ==========================================
 // ELEMENTS
+// ==========================================
+
 const searchInput = document.getElementById("film-search");
 const suggestionsBox = document.getElementById("suggestions");
 const resultsBody = document.getElementById("results-body");
@@ -25,59 +28,142 @@ const message = document.getElementById("message");
 // ==========================================
 
 async function initializeGame() {
-  try {
-    const [filmsResponse, puzzlesResponse] = await Promise.all([
-      fetch(FILMS_URL),
-      fetch(PUZZLES_URL)
-    ]);
+    try {
+        showMessage("Loading puzzle...");
 
-    if (!filmsResponse.ok || !puzzlesResponse.ok) {
-      throw new Error("Unable to load JSON files.");
+        if (
+            !searchInput ||
+            !suggestionsBox ||
+            !resultsBody ||
+            !guessCount ||
+            !message
+        ) {
+            throw new Error("One or more required HTML elements are missing.");
+        }
+
+        const [filmsResponse, puzzlesResponse] = await Promise.all([
+            fetch(FILMS_URL),
+            fetch(PUZZLES_URL)
+        ]);
+
+        if (!filmsResponse.ok) {
+            throw new Error(
+                `Unable to load films.json (${filmsResponse.status}). Check: ${FILMS_URL}`
+            );
+        }
+
+        if (!puzzlesResponse.ok) {
+            throw new Error(
+                `Unable to load puzzles.json (${puzzlesResponse.status}). Check: ${PUZZLES_URL}`
+            );
+        }
+
+        const filmsData = await filmsResponse.json();
+        const puzzlesData = await puzzlesResponse.json();
+
+        // SUPPORT DIFFERENT FILMS.JSON STRUCTURES
+        if (Array.isArray(filmsData)) {
+            films = filmsData;
+        } else if (Array.isArray(filmsData.films)) {
+            films = filmsData.films;
+        } else if (Array.isArray(filmsData.results)) {
+            films = filmsData.results;
+        } else {
+            films = [filmsData];
+        }
+
+        // SUPPORT DIFFERENT PUZZLES.JSON STRUCTURES
+        if (Array.isArray(puzzlesData)) {
+            puzzles = puzzlesData;
+        } else if (Array.isArray(puzzlesData.puzzles)) {
+            puzzles = puzzlesData.puzzles;
+        } else {
+            puzzles = [];
+        }
+
+        // REMOVE INVALID FILM ENTRIES
+        films = films.filter(film =>
+            film &&
+            film.id !== undefined &&
+            film.id !== null
+        );
+
+        console.log("Films loaded:", films.length);
+        console.log("Puzzles loaded:", puzzles.length);
+
+        if (!films.length) {
+            throw new Error("No valid films found in films.json.");
+        }
+
+        const today = getLocalDate();
+
+        console.log("Today's date:", today);
+
+        const dailyPuzzle = puzzles.find(
+            puzzle => puzzle.date === today
+        );
+
+        console.log("Daily puzzle:", dailyPuzzle);
+
+        if (!dailyPuzzle) {
+            document.getElementById("puzzle-date").textContent =
+                "NO PUZZLE AVAILABLE";
+
+            showMessage("No puzzle available for today yet.");
+            searchInput.disabled = true;
+            return;
+        }
+
+        if (
+            dailyPuzzle.filmId === undefined ||
+            dailyPuzzle.filmId === null
+        ) {
+            throw new Error("Today's puzzle is missing its filmId.");
+        }
+
+        // FIND MYSTERY FILM
+        const targetId = String(dailyPuzzle.filmId).trim();
+
+        answer = films.find(
+            film => String(film.id).trim() === targetId
+        );
+
+        console.log("Puzzle film ID:", targetId);
+        console.log("Mystery film found:", answer);
+
+        if (!answer) {
+            const availableIds = films
+                .slice(0, 10)
+                .map(film => film.id);
+
+            throw new Error(
+                `Mystery film not found. Looking for ID: ${targetId}. ` +
+                `First available IDs: ${availableIds.join(", ")}`
+            );
+        }
+
+        // DISPLAY ALL 8 EMPTY ROWS
+        initializeGrid();
+
+        const puzzleDate = document.getElementById("puzzle-date");
+
+        if (puzzleDate) {
+            puzzleDate.textContent =
+                `PUZZLE #${dailyPuzzle.puzzle_number ?? ""} · ${today}`;
+        }
+
+        searchInput.disabled = false;
+        showMessage("");
+
+    } catch (error) {
+        console.error("GAME INITIALIZATION ERROR:", error);
+
+        showMessage(
+            `Error loading game: ${error.message}`
+        );
+
+        searchInput.disabled = true;
     }
-
-    const filmsData = await filmsResponse.json();
-    const puzzlesData = await puzzlesResponse.json();
-
-    films = Array.isArray(filmsData) ? filmsData : [filmsData];
-
-    puzzles = Array.isArray(puzzlesData)
-      ? puzzlesData
-      : puzzlesData.puzzles || [];
-
-    const today = getLocalDate();
-
-    const dailyPuzzle = puzzles.find(
-      puzzle => puzzle.date === today
-    );
-
-    if (!dailyPuzzle) {
-      document.getElementById("puzzle-date").textContent =
-        "NO PUZZLE AVAILABLE";
-
-      showMessage("No puzzle available for today yet.");
-      return;
-    }
-
-    answer = films.find(
-      film => String(film.id) === String(dailyPuzzle.filmId)
-    );
-
-    if (!answer) {
-      throw new Error("Mystery film not found in films.json.");
-    }
-
-    // Display all 8 empty rows immediately.
-    initializeGrid();
-
-    document.getElementById("puzzle-date").textContent =
-      `PUZZLE #${dailyPuzzle.puzzle_number} · ${today}`;
-
-    searchInput.disabled = false;
-
-  } catch (error) {
-    console.error(error);
-    showMessage("Error loading game. Check your JSON files.");
-  }
 }
 
 // ==========================================
@@ -85,13 +171,13 @@ async function initializeGame() {
 // ==========================================
 
 function getLocalDate() {
-  const now = new Date();
+    const now = new Date();
 
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
 
-  return `${year}-${month}-${day}`;
+    return `${year}-${month}-${day}`;
 }
 
 // ==========================================
@@ -99,23 +185,22 @@ function getLocalDate() {
 // ==========================================
 
 function initializeGrid() {
-  resultsBody.innerHTML = "";
+    resultsBody.innerHTML = "";
 
-  for (let i = 0; i < MAX_GUESSES; i++) {
-    const row = document.createElement("tr");
-    row.className = "guess-row";
+    for (let i = 0; i < MAX_GUESSES; i++) {
+        const row = document.createElement("tr");
+        row.className = "guess-row";
 
-    for (let j = 0; j < 8; j++) {
-      const cell = document.createElement("td");
-      cell.className = "empty";
+        for (let j = 0; j < 8; j++) {
+            const cell = document.createElement("td");
+            cell.className = "empty";
+            row.appendChild(cell);
+        }
 
-      row.appendChild(cell);
+        resultsBody.appendChild(row);
     }
 
-    resultsBody.appendChild(row);
-  }
-
-  guessCount.textContent = "0";
+    guessCount.textContent = "0";
 }
 
 // ==========================================
@@ -123,68 +208,78 @@ function initializeGrid() {
 // ==========================================
 
 function getTitle(film) {
-  return film.philippineTitle ||
-    film.title ||
-    film.originalTitle ||
-    "Untitled Film";
+    return (
+        film.philippineTitle ||
+        film.title ||
+        film.originalTitle ||
+        "Untitled Film"
+    );
 }
 
 function getYear(film) {
-  const value = film.year ??
-    (film.releaseDate
-      ? film.releaseDate.substring(0, 4)
-      : null);
+    const value =
+        film.year ??
+        (film.releaseDate
+            ? String(film.releaseDate).substring(0, 4)
+            : null);
 
-  const year = Number(value);
+    const year = Number(value);
 
-  return Number.isFinite(year) && year > 0
-    ? year
-    : null;
+    return Number.isFinite(year) && year > 0
+        ? year
+        : null;
 }
 
 function getRuntime(film) {
-  const value = film.runtimeMinutes ?? film.runtime;
-  const runtime = Number(value);
+    const value = film.runtimeMinutes ?? film.runtime;
+    const runtime = Number(value);
 
-  return Number.isFinite(runtime) && runtime > 0
-    ? runtime
-    : null;
+    return Number.isFinite(runtime) && runtime > 0
+        ? runtime
+        : null;
 }
 
+// Handles arrays of strings AND arrays of objects.
 function getNames(items) {
-  if (!Array.isArray(items)) return [];
+    if (!Array.isArray(items)) return [];
 
-  return [...new Set(
-    items
-      .map(item => {
-        if (typeof item === "string") {
-          return item.trim();
-        }
+    return [
+        ...new Set(
+            items
+                .map(item => {
+                    if (typeof item === "string") {
+                        return item.trim();
+                    }
 
-        return item?.name?.trim() || "";
-      })
-      .filter(Boolean)
-  )];
+                    if (item && typeof item === "object") {
+                        return String(item.name || "").trim();
+                    }
+
+                    return "";
+                })
+                .filter(Boolean)
+        )
+    ];
 }
 
 function getGenres(film) {
-  return getNames(film.genres);
+    return getNames(film.genres);
 }
 
 function getDirectors(film) {
-  return getNames(film.director);
+    return getNames(film.director);
 }
 
 function getWriters(film) {
-  return getNames(film.writers);
+    return getNames(film.writers);
 }
 
 function getActors(film) {
-  return getNames(film.cast);
+    return getNames(film.cast);
 }
 
 function getProductionCompanies(film) {
-  return getNames(film.productionCompanies);
+    return getNames(film.productionCompanies);
 }
 
 // ==========================================
@@ -192,24 +287,24 @@ function getProductionCompanies(film) {
 // ==========================================
 
 function findCommon(guessValues, answerValues) {
-  const answerMap = new Map(
-    answerValues.map(value => [
-      value.toLowerCase().trim(),
-      value
-    ])
-  );
+    const answerMap = new Map(
+        answerValues.map(value => [
+            value.toLowerCase().trim(),
+            value
+        ])
+    );
 
-  const matches = [];
+    const matches = [];
 
-  guessValues.forEach(value => {
-    const key = value.toLowerCase().trim();
+    guessValues.forEach(value => {
+        const key = value.toLowerCase().trim();
 
-    if (answerMap.has(key)) {
-      matches.push(answerMap.get(key));
-    }
-  });
+        if (answerMap.has(key)) {
+            matches.push(answerMap.get(key));
+        }
+    });
 
-  return [...new Set(matches)];
+    return [...new Set(matches)];
 }
 
 // ==========================================
@@ -217,29 +312,29 @@ function findCommon(guessValues, answerValues) {
 // ==========================================
 
 function compareYear(guessYear, answerYear) {
-  if (guessYear === null || answerYear === null) {
+    if (guessYear === null || answerYear === null) {
+        return {
+            status: "no-match",
+            value: guessYear ?? "—",
+            subtitle: "YEAR N/A"
+        };
+    }
+
+    const difference = Math.abs(guessYear - answerYear);
+
+    let status = "no-match";
+
+    if (difference === 0) {
+        status = "correct";
+    } else if (difference <= 3) {
+        status = "near";
+    }
+
     return {
-      status: "no-match",
-      value: guessYear ?? "—",
-      subtitle: "YEAR N/A"
+        status,
+        value: guessYear,
+        subtitle: getDirection(guessYear, answerYear)
     };
-  }
-
-  const difference = Math.abs(guessYear - answerYear);
-
-  let status = "no-match";
-
-  if (difference === 0) {
-    status = "correct";
-  } else if (difference <= 3) {
-    status = "near";
-  }
-
-  return {
-    status,
-    value: guessYear,
-    subtitle: getDirection(guessYear, answerYear)
-  };
 }
 
 // ==========================================
@@ -247,31 +342,31 @@ function compareYear(guessYear, answerYear) {
 // ==========================================
 
 function compareRuntime(guessRuntime, answerRuntime) {
-  if (guessRuntime === null || answerRuntime === null) {
+    if (guessRuntime === null || answerRuntime === null) {
+        return {
+            status: "no-match",
+            value: guessRuntime ?? "—",
+            subtitle: "RUNTIME N/A"
+        };
+    }
+
+    const difference = Math.abs(guessRuntime - answerRuntime);
+
+    let status = "no-match";
+
+    if (difference === 0) {
+        status = "correct";
+    } else if (difference <= 10) {
+        status = "close";
+    } else if (difference <= 20) {
+        status = "near";
+    }
+
     return {
-      status: "no-match",
-      value: guessRuntime ?? "—",
-      subtitle: "RUNTIME N/A"
+        status,
+        value: `${guessRuntime} min`,
+        subtitle: getDirection(guessRuntime, answerRuntime)
     };
-  }
-
-  const difference = Math.abs(guessRuntime - answerRuntime);
-
-  let status = "no-match";
-
-  if (difference === 0) {
-    status = "correct";
-  } else if (difference <= 10) {
-    status = "close";
-  } else if (difference <= 20) {
-    status = "near";
-  }
-
-  return {
-    status,
-    value: `${guessRuntime} min`,
-    subtitle: getDirection(guessRuntime, answerRuntime)
-  };
 }
 
 // ==========================================
@@ -279,15 +374,15 @@ function compareRuntime(guessRuntime, answerRuntime) {
 // ==========================================
 
 function getDirection(guessValue, answerValue) {
-  if (guessValue === answerValue) {
-    return "EXACT MATCH";
-  }
+    if (guessValue === answerValue) {
+        return "EXACT MATCH";
+    }
 
-  if (answerValue > guessValue) {
-    return "↑";
-  }
+    if (answerValue > guessValue) {
+        return "↑";
+    }
 
-  return "↓";
+    return "↓";
 }
 
 // ==========================================
@@ -295,15 +390,15 @@ function getDirection(guessValue, answerValue) {
 // ==========================================
 
 function compareCategory(guessValues, answerValues) {
-  const common = findCommon(guessValues, answerValues);
+    const common = findCommon(guessValues, answerValues);
 
-  return {
-    status: common.length ? "correct" : "no-match",
-    value: common.length ? common.join(", ") : "—",
-    subtitle: common.length
-      ? "COMMON VALUE"
-      : "NO COMMON VALUE"
-  };
+    return {
+        status: common.length ? "correct" : "no-match",
+        value: common.length ? common.join(", ") : "—",
+        subtitle: common.length
+            ? "COMMON VALUE"
+            : "NO COMMON VALUE"
+    };
 }
 
 // ==========================================
@@ -311,42 +406,42 @@ function compareCategory(guessValues, answerValues) {
 // ==========================================
 
 function compareFilms(guess, target) {
-  return {
-    year: compareYear(
-      getYear(guess),
-      getYear(target)
-    ),
+    return {
+        year: compareYear(
+            getYear(guess),
+            getYear(target)
+        ),
 
-    genre: compareCategory(
-      getGenres(guess),
-      getGenres(target)
-    ),
+        genre: compareCategory(
+            getGenres(guess),
+            getGenres(target)
+        ),
 
-    director: compareCategory(
-      getDirectors(guess),
-      getDirectors(target)
-    ),
+        director: compareCategory(
+            getDirectors(guess),
+            getDirectors(target)
+        ),
 
-    writer: compareCategory(
-      getWriters(guess),
-      getWriters(target)
-    ),
+        writer: compareCategory(
+            getWriters(guess),
+            getWriters(target)
+        ),
 
-    runtime: compareRuntime(
-      getRuntime(guess),
-      getRuntime(target)
-    ),
+        runtime: compareRuntime(
+            getRuntime(guess),
+            getRuntime(target)
+        ),
 
-    actor: compareCategory(
-      getActors(guess),
-      getActors(target)
-    ),
+        actor: compareCategory(
+            getActors(guess),
+            getActors(target)
+        ),
 
-    production: compareCategory(
-      getProductionCompanies(guess),
-      getProductionCompanies(target)
-    )
-  };
+        production: compareCategory(
+            getProductionCompanies(guess),
+            getProductionCompanies(target)
+        )
+    };
 }
 
 // ==========================================
@@ -354,59 +449,56 @@ function compareFilms(guess, target) {
 // ==========================================
 
 function addGuess(film) {
-  const comparison = compareFilms(film, answer);
+    const comparison = compareFilms(film, answer);
 
-  // Get the next available row.
-  const row = resultsBody.children[guesses.length];
+    const row = resultsBody.children[guesses.length];
 
-  if (!row) return;
+    if (!row) return;
 
-  const results = [
-    {
-      value: getTitle(film),
-      subtitle: "",
-      status: "film-cell"
-    },
-    comparison.year,
-    comparison.genre,
-    comparison.director,
-    comparison.writer,
-    comparison.runtime,
-    comparison.actor,
-    comparison.production
-  ];
+    const results = [
+        {
+            value: getTitle(film),
+            subtitle: "",
+            status: "film-cell"
+        },
+        comparison.year,
+        comparison.genre,
+        comparison.director,
+        comparison.writer,
+        comparison.runtime,
+        comparison.actor,
+        comparison.production
+    ];
 
-  // Clear existing empty cells.
-  row.innerHTML = "";
+    row.innerHTML = "";
 
-  results.forEach((result, index) => {
-    const cell = document.createElement("td");
+    results.forEach((result, index) => {
+        const cell = document.createElement("td");
 
-    cell.className = index === 0
-      ? "film-cell"
-      : result.status;
+        cell.className = index === 0
+            ? "film-cell"
+            : result.status;
 
-    const value = document.createElement("span");
-    value.className = "cell-value";
-    value.textContent = result.value;
+        const value = document.createElement("span");
+        value.className = "cell-value";
+        value.textContent = result.value;
 
-    cell.appendChild(value);
+        cell.appendChild(value);
 
-    if (result.subtitle) {
-      const subtitle = document.createElement("span");
+        if (result.subtitle) {
+            const subtitle = document.createElement("span");
+            subtitle.className = "cell-subtitle";
+            subtitle.textContent = result.subtitle;
 
-      subtitle.className = "cell-subtitle";
-      subtitle.textContent = result.subtitle;
+            cell.appendChild(subtitle);
+        }
 
-      cell.appendChild(subtitle);
-    }
+        row.appendChild(cell);
+    });
 
-    row.appendChild(cell);
-  });
+    guesses.push(film.id);
 
-  guesses.push(film.id);
-
-  guessCount.textContent = guesses.length;
+    guessCount.textContent = guesses.length;
 }
 
 // ==========================================
@@ -414,79 +506,81 @@ function addGuess(film) {
 // ==========================================
 
 searchInput.addEventListener("input", () => {
-  const query = searchInput.value.trim().toLowerCase();
+    const query = searchInput.value.trim().toLowerCase();
 
-  suggestionsBox.innerHTML = "";
+    suggestionsBox.innerHTML = "";
 
-  if (query.length < 2 || gameOver) {
-    suggestionsBox.classList.remove("active");
-    return;
-  }
+    if (query.length < 2 || gameOver) {
+        suggestionsBox.classList.remove("active");
+        return;
+    }
 
-  const results = films
-    .filter(film => {
-      const alreadyGuessed = guesses.some(
-        id => String(id) === String(film.id)
-      );
+    const results = films
+        .filter(film => {
+            const alreadyGuessed = guesses.some(
+                id => String(id) === String(film.id)
+            );
 
-      if (alreadyGuessed) return false;
+            if (alreadyGuessed) return false;
 
-      const searchable = [
-        film.title,
-        film.originalTitle,
-        film.philippineTitle
-      ]
-        .filter(Boolean)
-        .join(" ")
-        .toLowerCase();
+            const searchable = [
+                film.title,
+                film.originalTitle,
+                film.philippineTitle
+            ]
+                .filter(Boolean)
+                .join(" ")
+                .toLowerCase();
 
-      return searchable.includes(query);
-    })
-    .sort((a, b) => {
-      const titleA = getTitle(a).toLowerCase();
-      const titleB = getTitle(b).toLowerCase();
+            return searchable.includes(query);
+        })
+        .sort((a, b) => {
+            const titleA = getTitle(a).toLowerCase();
+            const titleB = getTitle(b).toLowerCase();
 
-      const startsA = titleA.startsWith(query) ? 0 : 1;
-      const startsB = titleB.startsWith(query) ? 0 : 1;
+            const startsA = titleA.startsWith(query) ? 0 : 1;
+            const startsB = titleB.startsWith(query) ? 0 : 1;
 
-      return startsA - startsB ||
-        titleA.localeCompare(titleB);
-    })
-    .slice(0, 12);
+            return (
+                startsA - startsB ||
+                titleA.localeCompare(titleB)
+            );
+        })
+        .slice(0, 12);
 
-  if (!results.length) {
-    const empty = document.createElement("div");
+    if (!results.length) {
+        const empty = document.createElement("div");
 
-    empty.className = "suggestion-item";
-    empty.textContent = "No films found.";
+        empty.className = "suggestion-item";
+        empty.textContent = "No films found.";
 
-    suggestionsBox.appendChild(empty);
+        suggestionsBox.appendChild(empty);
 
-  } else {
-    results.forEach(film => {
-      const item = document.createElement("div");
-      item.className = "suggestion-item";
+    } else {
+        results.forEach(film => {
+            const item = document.createElement("div");
+            item.className = "suggestion-item";
 
-      const title = document.createElement("span");
-      title.className = "suggestion-title";
-      title.textContent = getTitle(film);
+            const title = document.createElement("span");
+            title.className = "suggestion-title";
+            title.textContent = getTitle(film);
 
-      const year = document.createElement("span");
-      year.className = "suggestion-year";
-      year.textContent = getYear(film) ?? "Year N/A";
+            const year = document.createElement("span");
+            year.className = "suggestion-year";
+            year.textContent = getYear(film) ?? "Year N/A";
 
-      item.appendChild(title);
-      item.appendChild(year);
+            item.appendChild(title);
+            item.appendChild(year);
 
-      item.addEventListener("click", () => {
-        submitGuess(film);
-      });
+            item.addEventListener("click", () => {
+                submitGuess(film);
+            });
 
-      suggestionsBox.appendChild(item);
-    });
-  }
+            suggestionsBox.appendChild(item);
+        });
+    }
 
-  suggestionsBox.classList.add("active");
+    suggestionsBox.classList.add("active");
 });
 
 // ==========================================
@@ -494,28 +588,34 @@ searchInput.addEventListener("input", () => {
 // ==========================================
 
 searchInput.addEventListener("keydown", event => {
-  if (event.key === "Enter") {
-    event.preventDefault();
+    if (event.key === "Enter") {
+        event.preventDefault();
 
-    const firstSuggestion =
-      suggestionsBox.querySelector(".suggestion-item");
+        const firstSuggestion =
+            suggestionsBox.querySelector(".suggestion-item");
 
-    if (firstSuggestion && !gameOver) {
-      firstSuggestion.click();
+        if (
+            firstSuggestion &&
+            !gameOver &&
+            suggestionsBox.classList.contains("active")
+        ) {
+            firstSuggestion.click();
+        }
     }
-  }
 
-  if (event.key === "Escape") {
-    suggestionsBox.classList.remove("active");
-  }
+    if (event.key === "Escape") {
+        suggestionsBox.classList.remove("active");
+    }
 });
 
+// ==========================================
 // CLOSE SUGGESTIONS WHEN CLICKING OUTSIDE
+// ==========================================
 
 document.addEventListener("click", event => {
-  if (!event.target.closest(".search-wrapper")) {
-    suggestionsBox.classList.remove("active");
-  }
+    if (!event.target.closest(".search-wrapper")) {
+        suggestionsBox.classList.remove("active");
+    }
 });
 
 // ==========================================
@@ -523,40 +623,39 @@ document.addEventListener("click", event => {
 // ==========================================
 
 function submitGuess(film) {
-  if (gameOver || !film) return;
+    if (gameOver || !film || !answer) return;
 
-  const alreadyGuessed = guesses.some(
-    id => String(id) === String(film.id)
-  );
+    const alreadyGuessed = guesses.some(
+        id => String(id) === String(film.id)
+    );
 
-  if (alreadyGuessed) {
-    showMessage("You've already guessed this film!");
-    return;
-  }
+    if (alreadyGuessed) {
+        showMessage("You've already guessed this film!");
+        return;
+    }
 
-  // Fill the next row.
-  addGuess(film);
+    addGuess(film);
 
-  // Reset search.
-  searchInput.value = "";
-  suggestionsBox.innerHTML = "";
-  suggestionsBox.classList.remove("active");
+    // RESET SEARCH
+    searchInput.value = "";
+    suggestionsBox.innerHTML = "";
+    suggestionsBox.classList.remove("active");
 
-  showMessage("");
+    showMessage("");
 
-  // CHECK IF CORRECT
-  if (String(film.id) === String(answer.id)) {
-    finishGame(true);
-    return;
-  }
+    // CHECK IF CORRECT
+    if (String(film.id) === String(answer.id)) {
+        finishGame(true);
+        return;
+    }
 
-  // CHECK IF MAXIMUM GUESSES REACHED
-  if (guesses.length >= MAX_GUESSES) {
-    finishGame(false);
-    return;
-  }
+    // CHECK MAXIMUM GUESSES
+    if (guesses.length >= MAX_GUESSES) {
+        finishGame(false);
+        return;
+    }
 
-  searchInput.focus();
+    searchInput.focus();
 }
 
 // ==========================================
@@ -564,45 +663,61 @@ function submitGuess(film) {
 // ==========================================
 
 function finishGame(won) {
-  gameOver = true;
+    gameOver = true;
 
-  searchInput.disabled = true;
+    searchInput.disabled = true;
 
-  suggestionsBox.classList.remove("active");
+    suggestionsBox.classList.remove("active");
 
-  const winSection = document.getElementById("win-section");
+    const winSection = document.getElementById("win-section");
 
-  const heading = winSection.querySelector("h2");
-  const icon = winSection.querySelector(".win-icon");
-  const description = winSection.querySelector("p");
+    if (!winSection) {
+        console.warn("win-section element not found.");
+        return;
+    }
 
-  // WIN OR LOSE
-  if (won) {
-    heading.textContent = "YOU GOT IT!";
-    icon.textContent = "✦";
-    description.textContent = "The mystery film was:";
-  } else {
-    heading.textContent = "GAME OVER!";
-    icon.textContent = "✦";
-    description.textContent = "Better luck next time! The mystery film was:";
-  }
+    const heading = winSection.querySelector("h2");
+    const icon = winSection.querySelector(".win-icon");
+    const description = winSection.querySelector("p");
 
-  document.getElementById("answer-title").textContent =
-    getTitle(answer);
+    if (won) {
+        if (heading) heading.textContent = "YOU GOT IT!";
+        if (icon) icon.textContent = "✦";
+        if (description) {
+            description.textContent = "The mystery film was:";
+        }
+    } else {
+        if (heading) heading.textContent = "GAME OVER!";
+        if (icon) icon.textContent = "✦";
+        if (description) {
+            description.textContent =
+                "Better luck next time! The mystery film was:";
+        }
+    }
 
-  document.getElementById("win-description").textContent =
-    won
-      ? `You identified the mystery film in ${guesses.length} ${
-          guesses.length === 1 ? "guess" : "guesses"
-        }!`
-      : `You used all ${MAX_GUESSES} guesses.`;
+    const answerTitle = document.getElementById("answer-title");
 
-  winSection.classList.remove("hidden");
+    if (answerTitle) {
+        answerTitle.textContent = getTitle(answer);
+    }
 
-  winSection.scrollIntoView({
-    behavior: "smooth",
-    block: "center"
-  });
+    const winDescription =
+        document.getElementById("win-description");
+
+    if (winDescription) {
+        winDescription.textContent = won
+            ? `You identified the mystery film in ${guesses.length} ${
+                guesses.length === 1 ? "guess" : "guesses"
+            }!`
+            : `You used all ${MAX_GUESSES} guesses.`;
+    }
+
+    winSection.classList.remove("hidden");
+
+    winSection.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
 }
 
 // ==========================================
@@ -610,7 +725,7 @@ function finishGame(won) {
 // ==========================================
 
 function showMessage(text) {
-  message.textContent = text;
+    message.textContent = text;
 }
 
 // ==========================================

@@ -14,30 +14,52 @@
 </head>
 
 <body>
+
 <main class="game-container">
 
-    <!-- RESULT CARD -->
+    <!-- RESULT BAR -->
     <section id="win-section" class="win-section hidden">
         <h2 id="result-heading">YOU GOT IT!</h2>
-
-        <div class="result-actions">
-            <button id="share-result" type="button">SHARE</button>
-        </div>
+        <button id="share-result" type="button">SHARE</button>
     </section>
 
-    <!-- HEADER -->
+    <!-- TOP NAVIGATION -->
+    <nav class="site-header">
+        <a href="./index.html" class="site-brand">
+            WORD<span>ELIKULA</span>
+        </a>
+
+        <a href="../index.html" class="back-link">
+            ← BACK TO PELIKULARO
+        </a>
+    </nav>
+
+    <!-- GAME HEADER -->
     <header class="header">
 
-        <!-- PREVIOUS PUZZLES BUTTON -->
+        <!-- PREVIOUS PUZZLES -->
         <div class="archive-wrapper">
-            <button id="archive-toggle" class="archive-button" type="button">
-                <span>◷</span> PREVIOUS PUZZLES
+
+            <button
+                id="archive-toggle"
+                class="archive-button"
+                type="button"
+            >
+                <span class="archive-icon">◷</span>
+                PREVIOUS PUZZLES
+                <span class="archive-arrow">↗</span>
             </button>
 
             <div id="archive-panel" class="archive-panel hidden">
+
                 <div class="archive-heading">
                     <strong>PUZZLE ARCHIVE</strong>
-                    <button id="archive-close" type="button" aria-label="Close">×</button>
+
+                    <button
+                        id="archive-close"
+                        type="button"
+                        aria-label="Close archive"
+                    >×</button>
                 </div>
 
                 <p class="archive-description">
@@ -45,20 +67,30 @@
                 </p>
 
                 <div id="archive-list" class="archive-list"></div>
+
             </div>
         </div>
 
-        <h1 class="logo">WORD<span>ELIKULA</span></h1>
-        <p class="tagline">A FILIPINO FILM GUESSING GAME</p>
+        <!-- LOGO -->
+        <h1 class="logo">
+            WORD<span>ELIKULA</span>
+        </h1>
+
+        <p class="tagline">
+            A FILIPINO FILM GUESSING GAME
+        </p>
 
         <div class="puzzle-date" id="puzzle-date">
             LOADING PUZZLE...
         </div>
+
     </header>
 
     <!-- INSTRUCTIONS -->
     <section class="instructions">
+
         <div class="legend">
+
             <div class="legend-item">
                 <span class="legend-color exact"></span>
                 <span>Exact match</span>
@@ -78,16 +110,20 @@
                 <span class="legend-color no-match"></span>
                 <span>No match</span>
             </div>
+
         </div>
 
         <p class="instruction-text">
             Guess the mystery Filipino film by comparing its attributes.
         </p>
+
     </section>
 
     <!-- SEARCH -->
     <section class="search-section">
+
         <div class="search-wrapper">
+
             <input
                 type="text"
                 id="film-search"
@@ -97,23 +133,33 @@
             >
 
             <div id="suggestions" class="suggestions"></div>
+
         </div>
 
         <p class="search-hint" id="message">
             Type a film title and select your guess.
         </p>
+
     </section>
 
     <!-- GUESS COUNTER -->
     <section class="counter-section">
+
         <div id="guess-count" class="guess-count">0</div>
-        <div class="counter-label">GUESSES</div>
+
+        <div class="counter-label">
+            GUESSES
+        </div>
+
     </section>
 
     <!-- RESULTS TABLE -->
     <section class="results-section">
+
         <div class="table-wrapper">
+
             <table id="results-table">
+
                 <thead>
                     <tr>
                         <th>FILM</th>
@@ -128,14 +174,19 @@
                 </thead>
 
                 <tbody id="results-body"></tbody>
+
             </table>
+
         </div>
+
     </section>
 
+    <!-- FOOTER -->
     <footer class="footer">
-        WORDelikula · A Pelikula Game
+        WORDelikula <span>·</span> A Pelikula Game
     </footer>
 
 </main>
+
 </body>
 </html>

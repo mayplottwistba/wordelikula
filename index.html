@@ -12,13 +12,25 @@
 <body>
 
   <header class="topbar">
-    <a href="#" class="brand">
-      WORD<span>ELIKULA</span>
-    </a>
+
+    <div class="brand-group">
+      <a href="#" class="brand">
+        WORD<span>ELIKULA</span>
+      </a>
+
+      <button
+        id="howToPlayBtn"
+        class="how-to-play-btn"
+        type="button"
+      >
+        HOW TO PLAY
+      </button>
+    </div>
 
     <a href="https://mayplottwistba.github.io/pelikularo/" class="back-link">
       ← BACK TO PELIKULARO
     </a>
+
   </header>
 
   <main class="game-container">
@@ -131,6 +143,165 @@
 
   </main>
 
+  <!-- HOW TO PLAY MODAL -->
+
+  <div
+    id="howToPlayOverlay"
+    class="how-to-play-overlay"
+    aria-hidden="true"
+  >
+
+    <div
+      class="how-to-play-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="howToPlayTitle"
+    >
+
+      <button
+        id="closeHowToPlay"
+        class="how-to-play-close"
+        type="button"
+        aria-label="Close instructions"
+      >×</button>
+
+      <div class="how-to-play-eyebrow">
+        PELIKULARO PRESENTS
+      </div>
+
+      <h2 id="howToPlayTitle">HOW TO PLAY</h2>
+
+      <p class="how-to-play-subtitle">
+        Can you identify the mystery Filipino film?
+      </p>
+
+      <div class="how-to-play-content">
+
+        <section class="instruction-section">
+
+          <h3>01 / THE OBJECTIVE</h3>
+
+          <p>
+            Guess the mystery Filipino film by searching and
+            selecting films from the database.
+          </p>
+
+          <p>
+            Each guess reveals how closely your selected film
+            matches the mystery film across different categories.
+          </p>
+
+        </section>
+
+        <section class="instruction-section">
+
+          <h3>02 / MAKE YOUR GUESSES</h3>
+
+          <p>
+            Type a Filipino film title in the search bar and
+            select your answer from the suggestions.
+          </p>
+
+          <p>
+            Check the results grid after every guess.
+            Use the colored clues to narrow down your next guess.
+          </p>
+
+        </section>
+
+        <section class="instruction-section">
+
+          <h3>03 / UNDERSTANDING THE COLORS</h3>
+
+          <div class="instruction-color-list">
+
+            <div class="instruction-color-item">
+              <div class="instruction-color exact"></div>
+              <div>
+                <strong>EXACT MATCH</strong>
+                <p>The information matches the mystery film exactly.</p>
+              </div>
+            </div>
+
+            <div class="instruction-color-item">
+              <div class="instruction-color close"></div>
+              <div>
+                <strong>CLOSE</strong>
+                <p>The information is close to the mystery film's value.</p>
+              </div>
+            </div>
+
+            <div class="instruction-color-item">
+              <div class="instruction-color near"></div>
+              <div>
+                <strong>NEAR</strong>
+                <p>The information is somewhat close, but not an exact match.</p>
+              </div>
+            </div>
+
+            <div class="instruction-color-item">
+              <div class="instruction-color no-match"></div>
+              <div>
+                <strong>NO MATCH</strong>
+                <p>The information does not match the mystery film.</p>
+              </div>
+            </div>
+
+          </div>
+
+        </section>
+
+        <section class="instruction-section">
+
+          <h3>04 / COMMON ACTOR</h3>
+
+          <p>
+            This column identifies actors shared between your
+            guessed film and the mystery film.
+          </p>
+
+          <div class="actor-explanation">
+            <div class="actor-example">
+              <span class="actor-example-label">EVERYONE</span>
+              <span>All cast members match.</span>
+            </div>
+
+            <div class="actor-example">
+              <span class="actor-example-label">ACTOR NAME</span>
+              <span>Shows the common actor or actors.</span>
+            </div>
+
+            <div class="actor-example">
+              <span class="actor-example-label">–</span>
+              <span>No common actors found.</span>
+            </div>
+          </div>
+
+        </section>
+
+        <section class="instruction-section">
+
+          <h3>05 / SOLVE THE PUZZLE</h3>
+
+          <p>
+            Use the clues from every guess to identify the
+            mystery film. Once you get it right, your results
+            will be revealed and you can share them with friends!
+          </p>
+
+        </section>
+
+      </div>
+
+      <div class="how-to-play-footer">
+        <span>WORD<span>ELIKULA</span></span>
+        <button id="gotItBtn" type="button">GOT IT!</button>
+      </div>
+
+    </div>
+
+  </div>
+
   <!-- Previous Puzzles Drawer -->
 
   <div id="drawerOverlay" class="drawer-overlay"></div>
@@ -173,6 +344,50 @@
   </aside>
 
   <script src="./script.js"></script>
+
+  <!-- HOW TO PLAY JAVASCRIPT -->
+
+  <script>
+    const howToPlayBtn = document.getElementById("howToPlayBtn");
+    const howToPlayOverlay = document.getElementById("howToPlayOverlay");
+    const closeHowToPlay = document.getElementById("closeHowToPlay");
+    const gotItBtn = document.getElementById("gotItBtn");
+
+    function openHowToPlay() {
+      howToPlayOverlay.classList.add("active");
+      howToPlayOverlay.setAttribute("aria-hidden", "false");
+      document.body.classList.add("modal-open");
+      closeHowToPlay.focus();
+    }
+
+    function closeHowToPlayModal() {
+      howToPlayOverlay.classList.remove("active");
+      howToPlayOverlay.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("modal-open");
+      howToPlayBtn.focus();
+    }
+
+    howToPlayBtn.addEventListener("click", openHowToPlay);
+
+    closeHowToPlay.addEventListener("click", closeHowToPlayModal);
+
+    gotItBtn.addEventListener("click", closeHowToPlayModal);
+
+    howToPlayOverlay.addEventListener("click", function(event) {
+      if (event.target === howToPlayOverlay) {
+        closeHowToPlayModal();
+      }
+    });
+
+    document.addEventListener("keydown", function(event) {
+      if (
+        event.key === "Escape" &&
+        howToPlayOverlay.classList.contains("active")
+      ) {
+        closeHowToPlayModal();
+      }
+    });
+  </script>
 
 </body>
 </html>

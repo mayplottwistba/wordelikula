@@ -37,11 +37,15 @@ async function initializeGame() {
         ]);
 
         if (!filmsResponse.ok) {
-            throw new Error(`Cannot load films.json: ${filmsResponse.status}`);
+            throw new Error(
+                `Cannot load films.json: ${filmsResponse.status}`
+            );
         }
 
         if (!puzzlesResponse.ok) {
-            throw new Error(`Cannot load puzzles.json: ${puzzlesResponse.status}`);
+            throw new Error(
+                `Cannot load puzzles.json: ${puzzlesResponse.status}`
+            );
         }
 
         const filmsData = await filmsResponse.json();
@@ -67,7 +71,7 @@ async function initializeGame() {
             puzzles = [];
         }
 
-        // REMOVE INVALID ENTRIES
+        // REMOVE INVALID FILMS
         films = films.filter(film =>
             film &&
             film.id !== undefined &&
@@ -93,8 +97,11 @@ async function initializeGame() {
         console.log("Daily puzzle:", dailyPuzzle);
 
         if (!dailyPuzzle) {
-            document.getElementById("puzzle-date").textContent =
-                "NO PUZZLE AVAILABLE";
+            const puzzleDate = document.getElementById("puzzle-date");
+
+            if (puzzleDate) {
+                puzzleDate.textContent = "NO PUZZLE AVAILABLE";
+            }
 
             showMessage("No puzzle available for today yet.");
             searchInput.disabled = true;
@@ -121,17 +128,21 @@ async function initializeGame() {
             );
         }
 
-        // DISPLAY EMPTY GRID
+        // INITIALIZE GRID
         initializeGrid();
 
-        document.getElementById("puzzle-date").textContent =
-            `PUZZLE #${dailyPuzzle.puzzle_number ?? ""} · ${today}`;
+        const puzzleDate = document.getElementById("puzzle-date");
+
+        if (puzzleDate) {
+            puzzleDate.textContent =
+                `PUZZLE #${dailyPuzzle.puzzle_number ?? ""} · ${today}`;
+        }
 
         searchInput.disabled = false;
         showMessage("");
 
     } catch (error) {
-        console.error("GAME ERROR:", error);
+        console.error("GAME INITIALIZATION ERROR:", error);
 
         showMessage(`Error loading game: ${error.message}`);
         searchInput.disabled = true;
@@ -288,7 +299,7 @@ function compareYear(guessYear, answerYear) {
     if (guessYear === null || answerYear === null) {
         return {
             status: "no-match",
-            value: guessYear ?? "KUNG SINO",
+            value: guessYear ?? "N/A",
             subtitle: "YEAR N/A"
         };
     }
@@ -318,7 +329,7 @@ function compareRuntime(guessRuntime, answerRuntime) {
     if (guessRuntime === null || answerRuntime === null) {
         return {
             status: "no-match",
-            value: guessRuntime ?? "KUNG SINO",
+            value: guessRuntime ?? "N/A",
             subtitle: "RUNTIME N/A"
         };
     }
@@ -362,21 +373,22 @@ function getDirection(guessValue, answerValue) {
 // CATEGORY COMPARISON
 // ==========================================
 
+// ALWAYS SHOW THE GUESSED FILM'S ACTUAL VALUES.
+// COLOR DEPENDS ON WHETHER THERE IS A COMMON VALUE.
+
 function compareCategory(guessValues, answerValues) {
     const common = findCommon(guessValues, answerValues);
 
-    if (!common.length) {
-        return {
-            status: "no-match",
-            value: "KUNG SINO",
-            subtitle: "NO COMMON VALUE"
-        };
-    }
-
     return {
-        status: "correct",
-        value: common.join(", "),
-        subtitle: "COMMON VALUE"
+        status: common.length ? "correct" : "no-match",
+
+        value: guessValues.length
+            ? guessValues.join(", ")
+            : "N/A",
+
+        subtitle: common.length
+            ? "COMMON VALUE"
+            : "NO COMMON VALUE"
     };
 }
 
@@ -384,29 +396,28 @@ function compareCategory(guessValues, answerValues) {
 // CAST COMPARISON
 // ==========================================
 
+// IF THERE IS AT LEAST ONE SHARED ACTOR,
+// DISPLAY EVERYONE.
+// IF THERE IS NO SHARED ACTOR,
+// DISPLAY THE ACTUAL CAST OF THE GUESSED FILM.
+
 function compareCast(guessValues, answerValues) {
     const common = findCommon(guessValues, answerValues);
 
-    if (!common.length) {
+    if (common.length > 0) {
         return {
-            status: "no-match",
-            value: "KUNG SINO",
-            subtitle: "NO COMMON VALUE"
+            status: "correct",
+            value: "EVERYONE",
+            subtitle: "COMMON VALUE"
         };
     }
 
-    // IF EVERY ANSWER CAST MEMBER IS SHARED,
-    // DISPLAY EVERYONE INSTEAD OF A LONG CAST LIST.
-    const everyoneMatches =
-        answerValues.length > 0 &&
-        common.length === answerValues.length;
-
     return {
-        status: "correct",
-        value: everyoneMatches
-            ? "EVERYONE"
-            : common.join(", "),
-        subtitle: "COMMON VALUE"
+        status: "no-match",
+        value: guessValues.length
+            ? guessValues.join(", ")
+            : "N/A",
+        subtitle: "NO COMMON VALUE"
     };
 }
 
@@ -550,8 +561,10 @@ searchInput.addEventListener("input", () => {
             const startsA = titleA.startsWith(query) ? 0 : 1;
             const startsB = titleB.startsWith(query) ? 0 : 1;
 
-            return startsA - startsB ||
-                titleA.localeCompare(titleB);
+            return (
+                startsA - startsB ||
+                titleA.localeCompare(titleB)
+            );
         })
         .slice(0, 12);
 

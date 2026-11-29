@@ -8,17 +8,35 @@
   --border: #303030;
   --text: #f5f5f5;
   --muted: #858585;
+
+  /* MAIN ACCENT - TEAL */
+  --accent: #2dd4bf;
+  --accent-dark: #0f766e;
+  --accent-light: #5eead4;
+  --accent-border: #14b8a6;
+  --accent-glow: rgba(45, 212, 191, 0.15);
+
+  /* MATCH COLORS */
   --green: #17652b;
   --green-border: #278f42;
+
   --yellow: #b68a12;
   --yellow-border: #e0b52c;
+
   --orange: #a84b08;
   --orange-border: #d97719;
+
   --gray: #292929;
 }
 
+/* RESET */
+
 * {
   box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
@@ -29,12 +47,16 @@ body {
   min-height: 100vh;
 }
 
+/* MAIN CONTAINER */
+
 .game-container {
   max-width: 1500px;
   width: 95%;
   margin: auto;
   padding: 38px 0 25px;
 }
+
+/* HEADER */
 
 .header {
   text-align: center;
@@ -46,10 +68,11 @@ body {
   font-weight: 800;
   font-size: 48px;
   letter-spacing: 2px;
+  color: #f5f5f5;
 }
 
 .brand span {
-  color: #f39a32;
+  color: var(--accent);
 }
 
 .subtitle {
@@ -65,6 +88,8 @@ body {
   letter-spacing: 2px;
   color: #b5b5b5;
 }
+
+/* INSTRUCTIONS */
 
 .instructions {
   text-align: center;
@@ -120,6 +145,8 @@ body {
   border-color: #444;
 }
 
+/* SEARCH */
+
 .search-section {
   max-width: 850px;
   margin: 0 auto 28px;
@@ -142,11 +169,12 @@ body {
   font-family: inherit;
   font-size: 16px;
   outline: none;
-  transition: border .2s;
+  transition: border .2s, box-shadow .2s;
 }
 
 #film-search:focus {
-  border-color: #e68a2e;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
 }
 
 #film-search::placeholder {
@@ -164,6 +192,8 @@ body {
   font-size: 12px;
   font-style: italic;
 }
+
+/* AUTOCOMPLETE */
 
 .suggestions {
   position: absolute;
@@ -191,6 +221,7 @@ body {
   justify-content: space-between;
   gap: 15px;
   align-items: center;
+  transition: background .2s;
 }
 
 .suggestion-item:last-child {
@@ -198,7 +229,7 @@ body {
 }
 
 .suggestion-item:hover {
-  background: #333;
+  background: #303b3a;
 }
 
 .suggestion-title {
@@ -212,13 +243,17 @@ body {
   white-space: nowrap;
 }
 
+/* MESSAGE */
+
 .message {
   text-align: center;
   font-size: 12px;
-  color: #e68a2e;
+  color: var(--accent);
   min-height: 18px;
   margin-top: 10px;
 }
+
+/* STATS */
 
 .stats {
   display: flex;
@@ -236,6 +271,7 @@ body {
 .stats span {
   font-family: 'Barlow Condensed', sans-serif;
   font-size: 27px;
+  color: var(--accent);
 }
 
 .stats small {
@@ -243,6 +279,8 @@ body {
   letter-spacing: 2px;
   color: #888;
 }
+
+/* RESULTS TABLE */
 
 .results-section {
   width: 100%;
@@ -340,6 +378,8 @@ td.empty {
   margin-top: 4px;
 }
 
+/* WIN SCREEN */
+
 .win-section {
   margin: 35px auto;
   max-width: 500px;
@@ -348,6 +388,7 @@ td.empty {
   border: 1px solid #414141;
   border-radius: 12px;
   text-align: center;
+  box-shadow: 0 0 35px rgba(45, 212, 191, .06);
 }
 
 .win-section.hidden {
@@ -356,13 +397,14 @@ td.empty {
 
 .win-icon {
   font-size: 35px;
-  color: #f39a32;
+  color: var(--accent);
 }
 
 .win-content h2 {
   font-family: 'Barlow Condensed', sans-serif;
   font-size: 32px;
   letter-spacing: 2px;
+  color: var(--accent);
 }
 
 .win-content p {
@@ -372,19 +414,27 @@ td.empty {
 
 .win-content h3 {
   font-size: 22px;
-  color: #f39a32;
+  color: var(--accent);
 }
 
 .win-content button {
-  background: #f39a32;
-  color: #111;
+  background: var(--accent);
+  color: #07110f;
   border: 0;
   padding: 12px 25px;
   border-radius: 6px;
   font-weight: 800;
   cursor: pointer;
   margin-top: 15px;
+  transition: background .2s, transform .2s;
 }
+
+.win-content button:hover {
+  background: var(--accent-light);
+  transform: translateY(-2px);
+}
+
+/* FOOTER */
 
 footer {
   text-align: center;
@@ -393,6 +443,32 @@ footer {
   letter-spacing: 1.5px;
   margin-top: 50px;
 }
+
+/* SCROLLBAR */
+
+.suggestions::-webkit-scrollbar,
+.table-scroll::-webkit-scrollbar {
+  height: 7px;
+  width: 7px;
+}
+
+.suggestions::-webkit-scrollbar-track,
+.table-scroll::-webkit-scrollbar-track {
+  background: #111;
+}
+
+.suggestions::-webkit-scrollbar-thumb,
+.table-scroll::-webkit-scrollbar-thumb {
+  background: #444;
+  border-radius: 10px;
+}
+
+.suggestions::-webkit-scrollbar-thumb:hover,
+.table-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-dark);
+}
+
+/* MOBILE */
 
 @media (max-width: 650px) {
   .game-container {
@@ -428,5 +504,9 @@ footer {
   td {
     height: 70px;
     font-size: 11px;
+  }
+
+  .win-section {
+    padding: 24px 18px;
   }
 }

@@ -1421,3 +1421,45 @@ body {
   margin: 0;
   font-weight: 700;
 }
+
+/* =========================================
+   CENTER PUZZLE DATE AND PREVIOUS BUTTON
+========================================= */
+
+.puzzle-heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 20px;
+}
+
+.puzzle-date {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  font-size: 18px; /* Reduced by 2px */
+  line-height: 1;
+}
+
+.previous-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px; /* Reduced by 2px */
+  min-height: 54px;
+  padding: 16px 25px;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .puzzle-date {
+    font-size: 11px;
+  }
+
+  .previous-btn {
+    font-size: 10px;
+    min-height: 44px;
+    padding: 12px 14px;
+  }
+}

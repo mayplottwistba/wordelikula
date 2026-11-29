@@ -1463,3 +1463,52 @@ body {
     padding: 12px 14px;
   }
 }
+
+/* =========================================
+   PUZZLE HEADER — CENTERED INWARD
+========================================= */
+
+.puzzle-heading-row {
+  width: 100%;
+  max-width: 1250px;
+  margin: 0 auto 35px;
+  padding: 0 10px;
+  box-sizing: border-box;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+}
+
+.puzzle-date {
+  font-size: 10px !important;
+  letter-spacing: 1.5px;
+  margin: 0;
+}
+
+.previous-btn {
+  font-size: 10px !important;
+  min-height: 48px;
+  padding: 12px 20px;
+  border-radius: 14px;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .puzzle-heading-row {
+    padding: 0 5px;
+    gap: 12px;
+  }
+
+  .puzzle-date {
+    font-size: 10px !important;
+    letter-spacing: 1px;
+  }
+
+  .previous-btn {
+    font-size: 10px !important;
+    min-height: 40px;
+    padding: 10px 12px;
+  }
+}

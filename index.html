@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#080808">
   <meta name="description" content="WORDelikula - A Filipino film guessing game.">
-  <title>PelikuLARO | WordeLIKULA</title>
+  <title>WORDelikula | A Filipino Film Guessing Game</title>
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
@@ -42,12 +42,15 @@
           placeholder="Search for a Filipino film..."
           autocomplete="off"
           disabled
+          aria-label="Search for a Filipino film"
+          aria-autocomplete="list"
+          aria-controls="suggestions"
         >
-        <div id="suggestions" class="suggestions"></div>
+        <div id="suggestions" class="suggestions" role="listbox"></div>
       </div>
 
       <p class="search-hint">Type a film title and select your guess.</p>
-      <p id="message" class="message"></p>
+      <p id="message" class="message" aria-live="polite"></p>
     </section>
 
     <section class="guess-counter" style="display:none">
@@ -60,9 +63,12 @@
         <h2 id="end-heading">YOU GOT IT!</h2>
         <button id="shareBtn" type="button">SHARE</button>
       </div>
+
       <p id="end-description"></p>
+
       <p class="answer-line">
-        THE MYSTERY FILM WAS: <strong id="answer-title"></strong>
+        THE MYSTERY FILM WAS:
+        <strong id="answer-title"></strong>
       </p>
     </section>
 
@@ -79,6 +85,7 @@
             <col class="actor-col">
             <col class="production-col">
           </colgroup>
+
           <thead>
             <tr>
               <th>FILM</th>
@@ -91,23 +98,40 @@
               <th>PRODUCTION COMPANY</th>
             </tr>
           </thead>
+
           <tbody id="results-body"></tbody>
         </table>
       </div>
     </section>
+
+    <footer class="footer">
+      WORDelikula · A Pelikula Game
+    </footer>
+
   </main>
 
-  <!-- Previous puzzles drawer -->
+  <!-- PREVIOUS PUZZLES OVERLAY -->
   <div id="drawerOverlay" class="drawer-overlay"></div>
 
-  <aside id="previousPuzzlesDrawer" class="previous-drawer">
+  <!-- PREVIOUS PUZZLES DRAWER -->
+  <aside
+    id="previousPuzzlesDrawer"
+    class="previous-drawer"
+    aria-label="Previous puzzles"
+  >
     <div class="drawer-header">
       <div>
         <span class="drawer-eyebrow">YOUR PUZZLE LIBRARY</span>
         <h2>Previous Puzzles</h2>
         <p>Revisit previous WORDelikula puzzles.</p>
       </div>
-      <button id="closeDrawerBtn" class="drawer-close" type="button">×</button>
+
+      <button
+        id="closeDrawerBtn"
+        class="drawer-close"
+        type="button"
+        aria-label="Close previous puzzles"
+      >×</button>
     </div>
 
     <div class="drawer-stats">
@@ -115,6 +139,7 @@
         <strong id="totalPuzzles">0</strong>
         <span>PUZZLES</span>
       </div>
+
       <div class="drawer-stat">
         <strong id="solvedPuzzles">0</strong>
         <span>SOLVED</span>

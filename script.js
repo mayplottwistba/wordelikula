@@ -1,13 +1,16 @@
 
 const FILMS_URL = "data/films.json";
 const PUZZLES_URL = "data/puzzles.json";
+const MAX_GUESSES = 8;
 
+// ==========================================
 // GAME DATA
+// ==========================================
+
 let films = [];
 let puzzles = [];
 let answer = null;
 let guesses = [];
-let selectedFilm = null;
 let gameOver = false;
 
 // ELEMENTS
@@ -17,9 +20,9 @@ const resultsBody = document.getElementById("results-body");
 const guessCount = document.getElementById("guess-count");
 const message = document.getElementById("message");
 
-// --------------------------------------------------
+// ==========================================
 // INITIALIZE GAME
-// --------------------------------------------------
+// ==========================================
 
 async function initializeGame() {
   try {
@@ -29,13 +32,12 @@ async function initializeGame() {
     ]);
 
     if (!filmsResponse.ok || !puzzlesResponse.ok) {
-      throw new Error("Unable to load game databases.");
+      throw new Error("Unable to load JSON files.");
     }
 
     const filmsData = await filmsResponse.json();
     const puzzlesData = await puzzlesResponse.json();
 
-    // Accept either an array or a single film object.
     films = Array.isArray(filmsData) ? filmsData : [filmsData];
 
     puzzles = Array.isArray(puzzlesData)
@@ -44,12 +46,15 @@ async function initializeGame() {
 
     const today = getLocalDate();
 
-    const dailyPuzzle = puzzles.find(p => p.date === today);
+    const dailyPuzzle = puzzles.find(
+      puzzle => puzzle.date === today
+    );
 
     if (!dailyPuzzle) {
-      showMessage("No puzzle available for today yet.");
       document.getElementById("puzzle-date").textContent =
         "NO PUZZLE AVAILABLE";
+
+      showMessage("No puzzle available for today yet.");
       return;
     }
 
@@ -58,16 +63,16 @@ async function initializeGame() {
     );
 
     if (!answer) {
-      throw new Error(
-        "The mystery film ID was not found in films.json."
-      );
+      throw new Error("Mystery film not found in films.json.");
     }
+
+    // Display all 8 empty rows immediately.
+    initializeGrid();
 
     document.getElementById("puzzle-date").textContent =
       `PUZZLE #${dailyPuzzle.puzzle_number} · ${today}`;
 
     searchInput.disabled = false;
-    searchInput.focus();
 
   } catch (error) {
     console.error(error);
@@ -75,9 +80,9 @@ async function initializeGame() {
   }
 }
 
-// --------------------------------------------------
-// DATE
-// --------------------------------------------------
+// ==========================================
+// LOCAL DATE
+// ==========================================
 
 function getLocalDate() {
   const now = new Date();
@@ -89,9 +94,33 @@ function getLocalDate() {
   return `${year}-${month}-${day}`;
 }
 
-// --------------------------------------------------
+// ==========================================
+// INITIALIZE 8 x 8 GRID
+// ==========================================
+
+function initializeGrid() {
+  resultsBody.innerHTML = "";
+
+  for (let i = 0; i < MAX_GUESSES; i++) {
+    const row = document.createElement("tr");
+    row.className = "guess-row";
+
+    for (let j = 0; j < 8; j++) {
+      const cell = document.createElement("td");
+      cell.className = "empty";
+
+      row.appendChild(cell);
+    }
+
+    resultsBody.appendChild(row);
+  }
+
+  guessCount.textContent = "0";
+}
+
+// ==========================================
 // FILM DATA HELPERS
-// --------------------------------------------------
+// ==========================================
 
 function getTitle(film) {
   return film.philippineTitle ||
@@ -102,11 +131,15 @@ function getTitle(film) {
 
 function getYear(film) {
   const value = film.year ??
-    (film.releaseDate ? film.releaseDate.substring(0, 4) : null);
+    (film.releaseDate
+      ? film.releaseDate.substring(0, 4)
+      : null);
 
   const year = Number(value);
 
-  return Number.isFinite(year) && year > 0 ? year : null;
+  return Number.isFinite(year) && year > 0
+    ? year
+    : null;
 }
 
 function getRuntime(film) {
@@ -124,7 +157,10 @@ function getNames(items) {
   return [...new Set(
     items
       .map(item => {
-        if (typeof item === "string") return item.trim();
+        if (typeof item === "string") {
+          return item.trim();
+        }
+
         return item?.name?.trim() || "";
       })
       .filter(Boolean)
@@ -151,9 +187,9 @@ function getProductionCompanies(film) {
   return getNames(film.productionCompanies);
 }
 
-// --------------------------------------------------
-// COMMON VALUES
-// --------------------------------------------------
+// ==========================================
+// FIND COMMON VALUES
+// ==========================================
 
 function findCommon(guessValues, answerValues) {
   const answerMap = new Map(
@@ -176,9 +212,9 @@ function findCommon(guessValues, answerValues) {
   return [...new Set(matches)];
 }
 
-// --------------------------------------------------
-// NUMERIC COMPARISONS
-// --------------------------------------------------
+// ==========================================
+// YEAR COMPARISON
+// ==========================================
 
 function compareYear(guessYear, answerYear) {
   if (guessYear === null || answerYear === null) {
@@ -205,6 +241,10 @@ function compareYear(guessYear, answerYear) {
     subtitle: getDirection(guessYear, answerYear)
   };
 }
+
+// ==========================================
+// RUNTIME COMPARISON
+// ==========================================
 
 function compareRuntime(guessRuntime, answerRuntime) {
   if (guessRuntime === null || answerRuntime === null) {
@@ -234,17 +274,25 @@ function compareRuntime(guessRuntime, answerRuntime) {
   };
 }
 
-function getDirection(guessValue, answerValue) {
-  if (guessValue === answerValue) return "EXACT MATCH";
+// ==========================================
+// DIRECTION INDICATORS
+// ==========================================
 
-  if (answerValue > guessValue) return "↑";
+function getDirection(guessValue, answerValue) {
+  if (guessValue === answerValue) {
+    return "EXACT MATCH";
+  }
+
+  if (answerValue > guessValue) {
+    return "↑";
+  }
 
   return "↓";
 }
 
-// --------------------------------------------------
-// MATCHING CATEGORIES
-// --------------------------------------------------
+// ==========================================
+// CATEGORY COMPARISON
+// ==========================================
 
 function compareCategory(guessValues, answerValues) {
   const common = findCommon(guessValues, answerValues);
@@ -258,9 +306,9 @@ function compareCategory(guessValues, answerValues) {
   };
 }
 
-// --------------------------------------------------
-// CREATE COMPARISON RESULTS
-// --------------------------------------------------
+// ==========================================
+// COMPARE TWO FILMS
+// ==========================================
 
 function compareFilms(guess, target) {
   return {
@@ -301,84 +349,73 @@ function compareFilms(guess, target) {
   };
 }
 
-// --------------------------------------------------
-// RENDER CELL
-// --------------------------------------------------
-
-function createCell(result, extraClass = "") {
-  const td = document.createElement("td");
-
-  td.className = `${result.status} ${extraClass}`.trim();
-
-  const value = document.createElement("span");
-  value.className = "cell-value";
-  value.textContent = result.value;
-
-  const subtitle = document.createElement("span");
-  subtitle.className = "cell-subtitle";
-  subtitle.textContent = result.subtitle || "";
-
-  td.appendChild(value);
-
-  if (result.subtitle) {
-    td.appendChild(subtitle);
-  }
-
-  return td;
-}
-
-// --------------------------------------------------
-// ADD GUESS TO TABLE
-// --------------------------------------------------
+// ==========================================
+// FILL NEXT AVAILABLE ROW
+// ==========================================
 
 function addGuess(film) {
   const comparison = compareFilms(film, answer);
 
-  const row = document.createElement("tr");
+  // Get the next available row.
+  const row = resultsBody.children[guesses.length];
 
-  // FILM
-  const filmCell = document.createElement("td");
-  filmCell.className = "film-cell";
-  filmCell.textContent = getTitle(film);
-  row.appendChild(filmCell);
+  if (!row) return;
 
-  // YEAR
-  row.appendChild(createCell(comparison.year));
+  const results = [
+    {
+      value: getTitle(film),
+      subtitle: "",
+      status: "film-cell"
+    },
+    comparison.year,
+    comparison.genre,
+    comparison.director,
+    comparison.writer,
+    comparison.runtime,
+    comparison.actor,
+    comparison.production
+  ];
 
-  // GENRE
-  row.appendChild(createCell(comparison.genre));
+  // Clear existing empty cells.
+  row.innerHTML = "";
 
-  // DIRECTOR
-  row.appendChild(createCell(comparison.director));
+  results.forEach((result, index) => {
+    const cell = document.createElement("td");
 
-  // WRITER
-  row.appendChild(createCell(comparison.writer));
+    cell.className = index === 0
+      ? "film-cell"
+      : result.status;
 
-  // RUNTIME
-  row.appendChild(createCell(comparison.runtime));
+    const value = document.createElement("span");
+    value.className = "cell-value";
+    value.textContent = result.value;
 
-  // COMMON ACTOR
-  row.appendChild(createCell(comparison.actor));
+    cell.appendChild(value);
 
-  // PRODUCTION COMPANY
-  row.appendChild(createCell(comparison.production));
+    if (result.subtitle) {
+      const subtitle = document.createElement("span");
 
-  // Newest guesses appear first.
-  resultsBody.prepend(row);
+      subtitle.className = "cell-subtitle";
+      subtitle.textContent = result.subtitle;
+
+      cell.appendChild(subtitle);
+    }
+
+    row.appendChild(cell);
+  });
 
   guesses.push(film.id);
 
   guessCount.textContent = guesses.length;
 }
 
-// --------------------------------------------------
-// SEARCH / AUTOCOMPLETE
-// --------------------------------------------------
+// ==========================================
+// AUTOCOMPLETE SEARCH
+// ==========================================
 
 searchInput.addEventListener("input", () => {
   const query = searchInput.value.trim().toLowerCase();
 
-  selectedFilm = null;
   suggestionsBox.innerHTML = "";
 
   if (query.length < 2 || gameOver) {
@@ -409,7 +446,6 @@ searchInput.addEventListener("input", () => {
       const titleA = getTitle(a).toLowerCase();
       const titleB = getTitle(b).toLowerCase();
 
-      // Prefer titles starting with the search term.
       const startsA = titleA.startsWith(query) ? 0 : 1;
       const startsB = titleB.startsWith(query) ? 0 : 1;
 
@@ -420,9 +456,12 @@ searchInput.addEventListener("input", () => {
 
   if (!results.length) {
     const empty = document.createElement("div");
+
     empty.className = "suggestion-item";
     empty.textContent = "No films found.";
+
     suggestionsBox.appendChild(empty);
+
   } else {
     results.forEach(film => {
       const item = document.createElement("div");
@@ -450,9 +489,9 @@ searchInput.addEventListener("input", () => {
   suggestionsBox.classList.add("active");
 });
 
-// --------------------------------------------------
+// ==========================================
 // KEYBOARD SUPPORT
-// --------------------------------------------------
+// ==========================================
 
 searchInput.addEventListener("keydown", event => {
   if (event.key === "Enter") {
@@ -471,16 +510,17 @@ searchInput.addEventListener("keydown", event => {
   }
 });
 
-// Close suggestions when clicking outside.
+// CLOSE SUGGESTIONS WHEN CLICKING OUTSIDE
+
 document.addEventListener("click", event => {
   if (!event.target.closest(".search-wrapper")) {
     suggestionsBox.classList.remove("active");
   }
 });
 
-// --------------------------------------------------
+// ==========================================
 // SUBMIT GUESS
-// --------------------------------------------------
+// ==========================================
 
 function submitGuess(film) {
   if (gameOver || !film) return;
@@ -494,61 +534,87 @@ function submitGuess(film) {
     return;
   }
 
+  // Fill the next row.
   addGuess(film);
 
+  // Reset search.
   searchInput.value = "";
   suggestionsBox.innerHTML = "";
   suggestionsBox.classList.remove("active");
 
   showMessage("");
 
-  // WIN CONDITION
+  // CHECK IF CORRECT
   if (String(film.id) === String(answer.id)) {
-    finishGame();
+    finishGame(true);
+    return;
+  }
+
+  // CHECK IF MAXIMUM GUESSES REACHED
+  if (guesses.length >= MAX_GUESSES) {
+    finishGame(false);
+    return;
   }
 
   searchInput.focus();
 }
 
-// --------------------------------------------------
-// WIN GAME
-// --------------------------------------------------
+// ==========================================
+// FINISH GAME
+// ==========================================
 
-function finishGame() {
+function finishGame(won) {
   gameOver = true;
 
   searchInput.disabled = true;
 
   suggestionsBox.classList.remove("active");
 
+  const winSection = document.getElementById("win-section");
+
+  const heading = winSection.querySelector("h2");
+  const icon = winSection.querySelector(".win-icon");
+  const description = winSection.querySelector("p");
+
+  // WIN OR LOSE
+  if (won) {
+    heading.textContent = "YOU GOT IT!";
+    icon.textContent = "✦";
+    description.textContent = "The mystery film was:";
+  } else {
+    heading.textContent = "GAME OVER!";
+    icon.textContent = "✦";
+    description.textContent = "Better luck next time! The mystery film was:";
+  }
+
   document.getElementById("answer-title").textContent =
     getTitle(answer);
 
   document.getElementById("win-description").textContent =
-    `You identified the mystery film in ${guesses.length} ${
-      guesses.length === 1 ? "guess" : "guesses"
-    }!`;
+    won
+      ? `You identified the mystery film in ${guesses.length} ${
+          guesses.length === 1 ? "guess" : "guesses"
+        }!`
+      : `You used all ${MAX_GUESSES} guesses.`;
 
-  document.getElementById("win-section")
-    .classList.remove("hidden");
+  winSection.classList.remove("hidden");
 
-  document.getElementById("win-section")
-    .scrollIntoView({
-      behavior: "smooth",
-      block: "center"
-    });
+  winSection.scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
 }
 
-// --------------------------------------------------
+// ==========================================
 // MESSAGES
-// --------------------------------------------------
+// ==========================================
 
 function showMessage(text) {
   message.textContent = text;
 }
 
-// --------------------------------------------------
-// START
-// --------------------------------------------------
+// ==========================================
+// START GAME
+// ==========================================
 
 initializeGame();

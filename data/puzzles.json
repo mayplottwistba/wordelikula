@@ -1,4 +1,6 @@
 {
+  "game": "WORDelikula",
+  "version": "1.0",
   "puzzles": [
     {
       "puzzle_number": 1,

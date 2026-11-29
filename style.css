@@ -1,11 +1,18 @@
 
+/* ========================================
+   WORDelikula
+   MAIN STYLESHEET
+======================================== */
+
 :root {
     --background: #080808;
     --surface: #171717;
+    --surface-light: #202020;
+
     --border: #383838;
 
     --text: #f5f5f5;
-    --muted: #888;
+    --muted: #888888;
 
     --teal: #2dd4bf;
 
@@ -22,6 +29,10 @@
     --gray-border: #3a3a3a;
 }
 
+/* ========================================
+   GLOBAL
+======================================== */
+
 * {
     box-sizing: border-box;
 }
@@ -29,14 +40,17 @@
 html {
     min-height: 100%;
     background: var(--background);
+    scroll-behavior: smooth;
 }
 
 body {
     margin: 0;
     min-height: 100vh;
-    padding: 25px 20px;
+    padding: 0 20px 30px;
+
     background: var(--background);
     color: var(--text);
+
     font-family: Arial, Helvetica, sans-serif;
 }
 
@@ -45,26 +59,83 @@ input {
     font: inherit;
 }
 
+button {
+    cursor: pointer;
+}
+
 .game-container {
     width: 100%;
-    max-width: 1400px;
+    max-width: 1500px;
     margin: 0 auto;
 }
 
-/* RESULT CARD */
+/* ========================================
+   TOP NAVIGATION
+======================================== */
+
+.site-header {
+    width: calc(100% + 40px);
+    min-height: 68px;
+
+    margin-left: -20px;
+    padding: 0 40px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    border-bottom: 1px solid #242424;
+}
+
+.site-brand {
+    color: #ffffff;
+    text-decoration: none;
+
+    font-size: 23px;
+    font-weight: 1000;
+    letter-spacing: -1px;
+}
+
+.site-brand span {
+    color: var(--teal);
+}
+
+.back-link {
+    color: #eeeeee;
+    text-decoration: none;
+
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+
+    transition: color 0.2s ease;
+}
+
+.back-link:hover {
+    color: var(--teal);
+}
+
+/* ========================================
+   RESULT BAR
+======================================== */
 
 .win-section {
     width: 100%;
+    max-width: 1100px;
+
+    min-height: 76px;
+
+    margin: 14px auto 0;
+    padding: 14px 24px;
+
     display: flex;
     justify-content: center;
     align-items: center;
-    flex-wrap: wrap;
     gap: 25px;
-    padding: 24px;
-    margin-bottom: 28px;
+
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 14px;
+    border-radius: 10px;
 }
 
 .win-section.hidden {
@@ -73,95 +144,82 @@ input {
 
 .win-section h2 {
     margin: 0;
+
     color: var(--teal);
-    font-size: 28px;
-    font-weight: 900;
+
+    font-size: 25px;
+    font-weight: 1000;
     letter-spacing: 2px;
 }
 
-.result-actions {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.result-actions button {
+.win-section button {
     padding: 13px 25px;
+
+    background: #ffffff;
+    color: #080808;
+
     border: none;
-    border-radius: 8px;
-    background: #fff;
-    color: #000;
+    border-radius: 9px;
+
     font-size: 13px;
-    font-weight: 900;
+    font-weight: 1000;
     letter-spacing: 1px;
-    cursor: pointer;
+
     transition: 0.2s ease;
 }
 
-.result-actions button:hover {
+.win-section button:hover {
     transform: translateY(-2px);
     opacity: 0.85;
 }
 
-/* HEADER */
+/* ========================================
+   HEADER
+======================================== */
 
 .header {
-    position: relative;
+    width: 100%;
+    max-width: 1100px;
+
+    margin: 0 auto;
+    padding: 30px 0 0;
+
     text-align: center;
-    padding: 15px 10px 10px;
 }
 
-.logo {
-    margin: 12px 0 0;
-    font-size: clamp(38px, 6vw, 58px);
-    font-weight: 1000;
-    line-height: 1;
-    letter-spacing: -2px;
-    color: #fff;
-}
-
-.logo span {
-    color: var(--teal);
-}
-
-.tagline {
-    margin: 8px 0 0;
-    color: #777;
-    font-size: 10px;
-    letter-spacing: 5px;
-}
-
-.puzzle-date {
-    margin-top: 25px;
-    color: #aaa;
-    font-size: 13px;
-    letter-spacing: 2px;
-}
-
-/* PREVIOUS PUZZLES */
+/* ========================================
+   PREVIOUS PUZZLES
+======================================== */
 
 .archive-wrapper {
     position: relative;
-    display: flex;
-    justify-content: center;
     z-index: 200;
+
+    display: flex;
+    justify-content: flex-start;
+
+    margin-bottom: 20px;
 }
 
 .archive-button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 9px;
-    padding: 10px 17px;
+    gap: 10px;
+
+    padding: 13px 20px;
+
     background: #171717;
-    border: 1px solid #393939;
-    border-radius: 8px;
-    color: #ddd;
-    font-size: 11px;
+    border: 1px solid #383838;
+    border-radius: 9px;
+
+    color: #eeeeee;
+
+    font-size: 12px;
     font-weight: 800;
-    letter-spacing: 1px;
-    cursor: pointer;
-    transition: 0.2s;
+    letter-spacing: 0.5px;
+
+    transition: 0.2s ease;
 }
 
 .archive-button:hover {
@@ -169,20 +227,35 @@ input {
     color: var(--teal);
 }
 
-.archive-button span {
+.archive-icon {
     font-size: 17px;
 }
+
+.archive-arrow {
+    color: var(--teal);
+    font-size: 15px;
+    margin-left: 5px;
+}
+
+/* ARCHIVE DROPDOWN */
 
 .archive-panel {
     position: absolute;
     top: calc(100% + 9px);
-    width: min(360px, calc(100vw - 30px));
+    left: 0;
+
+    width: 340px;
+    max-width: calc(100vw - 40px);
+
     max-height: 400px;
     overflow: hidden;
+
     background: #191919;
     border: 1px solid #393939;
-    border-radius: 12px;
-    box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+    border-radius: 11px;
+
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
+
     text-align: left;
 }
 
@@ -194,59 +267,62 @@ input {
     display: flex;
     justify-content: space-between;
     align-items: center;
+
     padding: 16px 18px 10px;
+
     color: var(--teal);
+
     font-size: 12px;
     letter-spacing: 1.5px;
 }
 
 .archive-heading button {
-    border: 0;
+    padding: 0;
+
+    border: none;
     background: transparent;
-    color: #aaa;
+
+    color: #aaaaaa;
     font-size: 24px;
-    cursor: pointer;
 }
 
 .archive-description {
     margin: 0;
-    padding: 0 18px 13px;
-    color: #888;
+    padding: 0 18px 14px;
+
+    color: #888888;
     font-size: 12px;
 }
 
 .archive-list {
     max-height: 290px;
     overflow-y: auto;
+
     border-top: 1px solid #303030;
 }
 
 .archive-item {
     width: 100%;
+
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 10px;
+
     padding: 14px 18px;
+
     background: transparent;
-    border: 0;
+    border: none;
     border-bottom: 1px solid #2b2b2b;
-    color: #eee;
+
+    color: #eeeeee;
     text-align: left;
-    cursor: pointer;
+
+    transition: background 0.2s ease;
 }
 
 .archive-item:hover {
     background: #292929;
-}
-
-.archive-item.current {
-    color: var(--teal);
-}
-
-.archive-item:disabled {
-    opacity: 0.5;
-    cursor: default;
 }
 
 .archive-item-date {
@@ -255,20 +331,60 @@ input {
 }
 
 .archive-item-number {
-    color: #888;
+    color: #888888;
     font-size: 11px;
 }
 
 .archive-empty {
     padding: 20px 18px;
-    color: #888;
+    color: #888888;
     font-size: 13px;
 }
 
-/* INSTRUCTIONS */
+/* ========================================
+   LOGO
+======================================== */
+
+.logo {
+    margin: 0;
+
+    color: #ffffff;
+
+    font-size: clamp(42px, 5vw, 70px);
+    font-weight: 1000;
+    line-height: 1;
+
+    letter-spacing: -3px;
+}
+
+.logo span {
+    color: var(--teal);
+}
+
+.tagline {
+    margin: 9px 0 0;
+
+    color: #777777;
+
+    font-size: 11px;
+    letter-spacing: 5px;
+}
+
+.puzzle-date {
+    margin-top: 28px;
+
+    color: #aaaaaa;
+
+    font-size: 14px;
+    letter-spacing: 2px;
+}
+
+/* ========================================
+   INSTRUCTIONS
+======================================== */
 
 .instructions {
-    margin: 40px auto 30px;
+    margin: 55px auto 30px;
     text-align: center;
 }
 
@@ -277,23 +393,27 @@ input {
     justify-content: center;
     align-items: center;
     flex-wrap: wrap;
-    gap: 25px;
+
+    gap: 28px;
 }
 
 .legend-item {
     display: flex;
     align-items: center;
-    gap: 8px;
-    color: #aaa;
+    gap: 9px;
+
+    color: #aaaaaa;
     font-size: 13px;
 }
 
 .legend-color {
-    width: 14px;
-    height: 14px;
+    width: 16px;
+    height: 16px;
+
     display: inline-block;
-    border-radius: 4px;
-    border: 1px solid rgba(255,255,255,0.15);
+
+    border-radius: 5px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
 }
 
 .legend-color.exact {
@@ -313,17 +433,21 @@ input {
 }
 
 .instruction-text {
-    margin-top: 25px;
-    color: #888;
-    font-size: 15px;
+    margin-top: 30px;
+
+    color: #888888;
+    font-size: 16px;
 }
 
-/* SEARCH */
+/* ========================================
+   SEARCH
+======================================== */
 
 .search-section {
     width: 100%;
     max-width: 850px;
-    margin: 30px auto;
+
+    margin: 35px auto;
     text-align: center;
 }
 
@@ -335,13 +459,18 @@ input {
 #film-search {
     width: 100%;
     height: 68px;
-    padding: 0 22px;
-    background: #151515;
-    border: 1px solid #303030;
-    border-radius: 13px;
+
+    padding: 0 25px;
+
+    background: #111111;
+    border: 1px solid #242424;
+    border-radius: 14px;
+
     outline: none;
-    color: #fff;
+
+    color: #ffffff;
     font-size: 17px;
+
     transition: border 0.2s ease;
 }
 
@@ -350,7 +479,7 @@ input {
 }
 
 #film-search::placeholder {
-    color: #555;
+    color: #444444;
 }
 
 #film-search:disabled {
@@ -360,28 +489,38 @@ input {
 
 .search-hint {
     min-height: 18px;
-    margin-top: 14px;
-    color: #888;
+
+    margin-top: 15px;
+
+    color: #888888;
     font-size: 13px;
     font-style: italic;
 }
 
-/* SUGGESTIONS */
+/* ========================================
+   SEARCH SUGGESTIONS
+======================================== */
 
 .suggestions {
     display: none;
+
     position: absolute;
     top: calc(100% + 8px);
     left: 0;
     right: 0;
+
     max-height: 350px;
     overflow-y: auto;
+
     z-index: 100;
+
     background: #1c1c1c;
     border: 1px solid #393939;
     border-radius: 10px;
+
     text-align: left;
-    box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
 }
 
 .suggestions.active {
@@ -393,8 +532,11 @@ input {
     justify-content: space-between;
     align-items: center;
     gap: 15px;
+
     padding: 15px 18px;
+
     border-bottom: 1px solid #303030;
+
     cursor: pointer;
     transition: background 0.15s ease;
 }
@@ -408,38 +550,44 @@ input {
 }
 
 .suggestion-title {
-    color: #eee;
+    color: #eeeeee;
     font-size: 14px;
     font-weight: 700;
 }
 
 .suggestion-year {
     flex-shrink: 0;
-    color: #888;
+    color: #888888;
     font-size: 12px;
 }
 
-/* COUNTER */
+/* ========================================
+   GUESS COUNTER
+======================================== */
 
 .counter-section {
-    margin: 30px auto 45px;
+    margin: 75px auto 45px;
     text-align: center;
 }
 
 .guess-count {
     color: var(--teal);
-    font-size: 30px;
-    font-weight: 900;
+    font-size: 38px;
+    font-weight: 1000;
 }
 
 .counter-label {
-    margin-top: 5px;
-    color: #777;
-    font-size: 11px;
-    letter-spacing: 3px;
+    margin-top: 7px;
+
+    color: #777777;
+
+    font-size: 12px;
+    letter-spacing: 4px;
 }
 
-/* TABLE */
+/* ========================================
+   RESULTS TABLE
+======================================== */
 
 .results-section {
     width: 100%;
@@ -449,56 +597,78 @@ input {
 .table-wrapper {
     width: 100%;
     overflow-x: auto;
+
     padding-bottom: 10px;
 }
 
 #results-table {
     width: 100%;
     min-width: 1250px;
+
     table-layout: fixed;
+
     border-collapse: separate;
     border-spacing: 6px 7px;
 }
 
 #results-table th {
     padding: 12px 8px;
-    color: #999;
+
+    color: #999999;
+
     font-size: 11px;
     font-weight: 800;
     letter-spacing: 2px;
+
     text-align: center;
     white-space: nowrap;
 }
 
 #results-table td {
     height: 115px;
+
     padding: 12px 10px;
+
+    background: var(--gray);
     border: 1px solid var(--gray-border);
     border-radius: 10px;
-    background: var(--gray);
-    color: #fff;
+
+    color: #ffffff;
+
     text-align: center;
     vertical-align: middle;
+
     overflow-wrap: anywhere;
 }
 
+/* EMPTY CELLS */
+
 #results-table td.empty {
-    background: #111;
+    background: #111111;
     border-color: #252525;
 }
+
+/* FILM TITLE */
 
 #results-table td.film-cell {
     background: #202020;
     border-color: #383838;
-    text-align: left;
+
     padding-left: 16px;
+
+    text-align: left;
+
     font-size: 15px;
     font-weight: 800;
 }
 
+/* CELL TEXT */
+
 .cell-value {
     display: block;
-    color: #fff;
+
+    color: #ffffff;
+
     font-size: 14px;
     font-weight: 700;
     line-height: 1.45;
@@ -506,14 +676,19 @@ input {
 
 .cell-subtitle {
     display: block;
+
     margin-top: 7px;
-    color: rgba(255,255,255,0.72);
+
+    color: rgba(255, 255, 255, 0.72);
+
     font-size: 11px;
     font-weight: 500;
     line-height: 1.3;
 }
 
-/* MATCH COLORS */
+/* ========================================
+   MATCH COLORS
+======================================== */
 
 #results-table td.correct {
     background: var(--green);
@@ -535,56 +710,128 @@ input {
     border-color: var(--gray-border);
 }
 
-/* FOOTER */
+/* ========================================
+   FOOTER
+======================================== */
 
 .footer {
     margin-top: 55px;
     padding: 15px 0;
-    color: #555;
+
+    color: #555555;
+
     font-size: 11px;
     letter-spacing: 3px;
+
     text-align: center;
 }
 
-/* SCROLLBARS */
+.footer span {
+    color: var(--teal);
+}
+
+/* ========================================
+   SCROLLBARS
+======================================== */
 
 .table-wrapper::-webkit-scrollbar,
-.archive-list::-webkit-scrollbar {
+.archive-list::-webkit-scrollbar,
+.suggestions::-webkit-scrollbar {
     height: 8px;
     width: 7px;
 }
 
 .table-wrapper::-webkit-scrollbar-track,
-.archive-list::-webkit-scrollbar-track {
+.archive-list::-webkit-scrollbar-track,
+.suggestions::-webkit-scrollbar-track {
     background: #171717;
     border-radius: 10px;
 }
 
 .table-wrapper::-webkit-scrollbar-thumb,
-.archive-list::-webkit-scrollbar-thumb {
+.archive-list::-webkit-scrollbar-thumb,
+.suggestions::-webkit-scrollbar-thumb {
     background: #484848;
     border-radius: 10px;
 }
 
 .table-wrapper::-webkit-scrollbar-thumb:hover,
-.archive-list::-webkit-scrollbar-thumb:hover {
+.archive-list::-webkit-scrollbar-thumb:hover,
+.suggestions::-webkit-scrollbar-thumb:hover {
     background: var(--teal);
 }
 
-/* MOBILE */
+/* ========================================
+   RESPONSIVE
+======================================== */
 
-@media (max-width: 700px) {
+@media (max-width: 900px) {
+
+    .header {
+        padding-top: 25px;
+    }
+
+    .instructions {
+        margin-top: 40px;
+    }
+
+    .counter-section {
+        margin-top: 55px;
+    }
+
+}
+
+@media (max-width: 600px) {
+
     body {
-        padding: 18px 10px;
+        padding: 0 10px 25px;
+    }
+
+    .site-header {
+        width: calc(100% + 20px);
+        min-height: 60px;
+
+        margin-left: -10px;
+        padding: 0 15px;
+    }
+
+    .site-brand {
+        font-size: 19px;
+    }
+
+    .back-link {
+        font-size: 10px;
     }
 
     .header {
-        padding-top: 12px;
+        padding-top: 22px;
+    }
+
+    .archive-wrapper {
+        margin-bottom: 25px;
+    }
+
+    .archive-button {
+        padding: 11px 14px;
+        font-size: 11px;
+    }
+
+    .logo {
+        font-size: clamp(38px, 10vw, 52px);
+        letter-spacing: -2px;
     }
 
     .tagline {
-        letter-spacing: 3px;
         font-size: 9px;
+        letter-spacing: 3px;
+    }
+
+    .puzzle-date {
+        font-size: 12px;
+    }
+
+    .instructions {
+        margin: 38px auto 25px;
     }
 
     .legend {
@@ -593,6 +840,12 @@ input {
 
     .legend-item {
         font-size: 11px;
+        gap: 6px;
+    }
+
+    .legend-color {
+        width: 13px;
+        height: 13px;
     }
 
     .instruction-text {
@@ -600,19 +853,22 @@ input {
         padding: 0 10px;
     }
 
+    .search-section {
+        margin: 25px auto;
+    }
+
     #film-search {
         height: 58px;
         font-size: 15px;
+        padding: 0 17px;
     }
 
-    .win-section {
-        flex-direction: column;
-        gap: 15px;
-        padding: 20px 12px;
+    .counter-section {
+        margin: 50px auto 35px;
     }
 
-    .win-section h2 {
-        font-size: 23px;
+    .guess-count {
+        font-size: 32px;
     }
 
     #results-table {
@@ -622,4 +878,46 @@ input {
     #results-table td {
         height: 105px;
     }
+
+    .win-section {
+        min-height: 65px;
+        padding: 12px 10px;
+        gap: 12px;
+    }
+
+    .win-section h2 {
+        font-size: 18px;
+        letter-spacing: 1px;
+    }
+
+    .win-section button {
+        padding: 11px 17px;
+        font-size: 11px;
+    }
+
+    .footer {
+        font-size: 9px;
+        letter-spacing: 2px;
+    }
+
+}
+
+@media (max-width: 380px) {
+
+    .site-brand {
+        font-size: 17px;
+    }
+
+    .back-link {
+        font-size: 9px;
+    }
+
+    .logo {
+        font-size: 36px;
+    }
+
+    .legend {
+        gap: 9px;
+    }
+
 }

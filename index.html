@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -34,7 +33,7 @@
       </div>
     </section>
 
-    <section class="search-section">
+    <section class="search-section" id="search-section">
       <div class="search-wrapper">
         <input
           type="text"
@@ -42,22 +41,15 @@
           placeholder="Search for a Filipino film..."
           autocomplete="off"
           disabled
-          aria-label="Search for a Filipino film"
-          aria-autocomplete="list"
-          aria-controls="suggestions"
         >
-        <div id="suggestions" class="suggestions" role="listbox"></div>
+        <div id="suggestions" class="suggestions"></div>
       </div>
 
       <p class="search-hint">Type a film title and select your guess.</p>
-      <p id="message" class="message" aria-live="polite"></p>
+      <p id="message" class="message"></p>
     </section>
 
-    <section class="guess-counter" style="display:none">
-      <strong id="guess-count">0</strong>
-      <span>GUESSES</span>
-    </section>
-
+    <!-- Appears in place of the search section after winning -->
     <section id="win-section" class="win-section hidden">
       <div class="win-banner">
         <h2 id="end-heading">YOU GOT IT!</h2>
@@ -70,6 +62,11 @@
         THE MYSTERY FILM WAS:
         <strong id="answer-title"></strong>
       </p>
+    </section>
+
+    <section class="guess-counter">
+      <strong id="guess-count">0</strong>
+      <span>GUESSES</span>
     </section>
 
     <section class="grid-section">
@@ -110,15 +107,11 @@
 
   </main>
 
-  <!-- PREVIOUS PUZZLES OVERLAY -->
+  <!-- Previous Puzzles Drawer -->
   <div id="drawerOverlay" class="drawer-overlay"></div>
 
-  <!-- PREVIOUS PUZZLES DRAWER -->
-  <aside
-    id="previousPuzzlesDrawer"
-    class="previous-drawer"
-    aria-label="Previous puzzles"
-  >
+  <aside id="previousPuzzlesDrawer" class="previous-drawer">
+
     <div class="drawer-header">
       <div>
         <span class="drawer-eyebrow">YOUR PUZZLE LIBRARY</span>
@@ -130,7 +123,7 @@
         id="closeDrawerBtn"
         class="drawer-close"
         type="button"
-        aria-label="Close previous puzzles"
+        aria-label="Close drawer"
       >×</button>
     </div>
 
@@ -147,6 +140,7 @@
     </div>
 
     <div id="previousPuzzleList" class="previous-puzzle-list"></div>
+
   </aside>
 
   <script src="./script.js"></script>

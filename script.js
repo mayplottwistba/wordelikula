@@ -1,3 +1,4 @@
+
 const FILMS_URL = "data/films.json";
 const PUZZLES_URL = "data/puzzles.json";
 
@@ -38,7 +39,12 @@ function getStorage() {
 }
 
 function saveStorage(data) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch (error) {
+    console.error("Could not save game progress:", error);
+    message.textContent = "Unable to save your progress.";
+  }
 }
 
 function getPuzzleKey(puzzle) {
@@ -200,7 +206,9 @@ async function initializeGame() {
 
     const today = getLocalDateString();
 
-    currentPuzzle = puzzles.find(puzzle => puzzle.date === today);
+    currentPuzzle = puzzles.find(
+      puzzle => puzzle.date === today
+    );
 
     if (!currentPuzzle) {
       currentPuzzle = puzzles[puzzles.length - 1];
@@ -208,7 +216,9 @@ async function initializeGame() {
 
     loadPuzzle(currentPuzzle);
 
-    searchInput.disabled = false;
+    searchInput.disabled = gameEnded;
+
+    renderPreviousPuzzles();
 
   } catch (error) {
     console.error(error);
@@ -228,6 +238,53 @@ function getLocalDateString() {
 }
 
 /* --------------------------------------------------
+   SAVE AND RESTORE PROGRESS
+-------------------------------------------------- */
+
+function saveCurrentProgress(completed = false, solved = false) {
+  if (!currentPuzzle) return;
+
+  const storage = getStorage();
+
+  storage[getPuzzleKey(currentPuzzle)] = {
+    completed,
+    solved,
+    guesses: guesses.length,
+    guessIds: guesses.map(getFilmId)
+  };
+
+  saveStorage(storage);
+}
+
+function restoreProgress(puzzle) {
+  const storage = getStorage();
+  const progress = storage[getPuzzleKey(puzzle)];
+
+  if (!progress) return;
+
+  const savedGuessIds = Array.isArray(progress.guessIds)
+    ? progress.guessIds
+    : [];
+
+  savedGuessIds.forEach(id => {
+    const savedFilm = films.find(
+      film => getFilmId(film) === String(id)
+    );
+
+    if (!savedFilm || guesses.length >= MAX_GUESSES) return;
+
+    guesses.push(savedFilm);
+    renderGuess(savedFilm);
+  });
+
+  guessCountElement.textContent = guesses.length;
+
+  if (progress.completed) {
+    showFinishedScreen(Boolean(progress.solved));
+  }
+}
+
+/* --------------------------------------------------
    LOAD PUZZLE
 -------------------------------------------------- */
 
@@ -237,11 +294,16 @@ function loadPuzzle(puzzle) {
 
   const puzzleFilmId = String(puzzle.filmId);
 
-  answer = films.find(film => getFilmId(film) === puzzleFilmId);
+  answer = films.find(
+    film => getFilmId(film) === puzzleFilmId
+  );
 
   if (!answer) {
     puzzleDateElement.textContent = "PUZZLE FILM NOT FOUND";
-    message.textContent = `No film found with ID ${puzzleFilmId}. Check films.json.`;
+
+    message.textContent =
+      `No film found with ID ${puzzleFilmId}. Check films.json.`;
+
     searchInput.disabled = true;
     return;
   }
@@ -262,10 +324,14 @@ function loadPuzzle(puzzle) {
   searchInput.value = "";
 
   message.textContent = "";
+
   suggestions.innerHTML = "";
   suggestions.classList.remove("active");
 
   renderEmptyRows();
+
+  // Restore saved answers.
+  restoreProgress(puzzle);
 }
 
 /* --------------------------------------------------
@@ -323,23 +389,30 @@ searchInput.addEventListener("input", () => {
 
   if (!matchingFilms.length) {
     const empty = document.createElement("div");
+
     empty.className = "suggestion-item";
     empty.textContent = "No films found.";
+
     suggestions.appendChild(empty);
     suggestions.classList.add("active");
+
     return;
   }
 
   matchingFilms.forEach(film => {
     const button = document.createElement("button");
+
     button.type = "button";
     button.className = "suggestion-item";
 
     const title = document.createElement("span");
+
     title.className = "suggestion-title";
-    title.textContent = film.title || film.originalTitle || "Untitled";
+    title.textContent =
+      film.title || film.originalTitle || "Untitled";
 
     const year = document.createElement("span");
+
     year.className = "suggestion-year";
     year.textContent = getYear(film) || "Year unavailable";
 
@@ -373,7 +446,9 @@ searchInput.addEventListener("keydown", event => {
 -------------------------------------------------- */
 
 function intersectValues(guessValues, answerValues) {
-  const answerSet = new Set(answerValues.map(normalize));
+  const answerSet = new Set(
+    answerValues.map(normalize)
+  );
 
   return guessValues.filter(value =>
     answerSet.has(normalize(value))
@@ -381,7 +456,10 @@ function intersectValues(guessValues, answerValues) {
 }
 
 function compareList(guessValues, answerValues) {
-  const common = intersectValues(guessValues, answerValues);
+  const common = intersectValues(
+    guessValues,
+    answerValues
+  );
 
   if (common.length) {
     return {
@@ -393,7 +471,9 @@ function compareList(guessValues, answerValues) {
 
   return {
     status: "no-match",
-    value: guessValues.length ? guessValues.join(", ") : "NONE",
+    value: guessValues.length
+      ? guessValues.join(", ")
+      : "NONE",
     subtitle: "NO COMMON VALUE"
   };
 }
@@ -418,7 +498,9 @@ function compareYear(guessFilm, answerFilm) {
     };
   }
 
-  const difference = Math.abs(guessYear - answerYear);
+  const difference = Math.abs(
+    guessYear - answerYear
+  );
 
   if (difference <= 3) {
     return {
@@ -442,12 +524,16 @@ function compareRuntime(guessFilm, answerFilm) {
   if (!guessRuntime || !answerRuntime) {
     return {
       status: "no-match",
-      value: guessRuntime ? `${guessRuntime} min` : "NONE",
+      value: guessRuntime
+        ? `${guessRuntime} min`
+        : "NONE",
       subtitle: "NO MATCH"
     };
   }
 
-  const difference = Math.abs(guessRuntime - answerRuntime);
+  const difference = Math.abs(
+    guessRuntime - answerRuntime
+  );
 
   if (difference === 0) {
     return {
@@ -486,9 +572,11 @@ function compareRuntime(guessFilm, answerFilm) {
 
 function createCell(value, status, subtitle = "") {
   const cell = document.createElement("td");
+
   cell.className = status;
 
   const valueElement = document.createElement("span");
+
   valueElement.className = "cell-value";
   valueElement.textContent = value;
 
@@ -496,8 +584,10 @@ function createCell(value, status, subtitle = "") {
 
   if (subtitle) {
     const subtitleElement = document.createElement("span");
+
     subtitleElement.className = "cell-subtitle";
     subtitleElement.textContent = subtitle;
+
     cell.appendChild(subtitleElement);
   }
 
@@ -516,12 +606,36 @@ function renderGuess(guessFilm) {
   row.innerHTML = "";
 
   const year = compareYear(guessFilm, answer);
-  const genre = compareList(getGenres(guessFilm), getGenres(answer));
-  const director = compareList(getDirectors(guessFilm), getDirectors(answer));
-  const writer = compareList(getWriters(guessFilm), getWriters(answer));
-  const runtime = compareRuntime(guessFilm, answer);
-  const actors = compareList(getCast(guessFilm), getCast(answer));
-  const production = compareList(getProduction(guessFilm), getProduction(answer));
+
+  const genre = compareList(
+    getGenres(guessFilm),
+    getGenres(answer)
+  );
+
+  const director = compareList(
+    getDirectors(guessFilm),
+    getDirectors(answer)
+  );
+
+  const writer = compareList(
+    getWriters(guessFilm),
+    getWriters(answer)
+  );
+
+  const runtime = compareRuntime(
+    guessFilm,
+    answer
+  );
+
+  const actors = compareList(
+    getCast(guessFilm),
+    getCast(answer)
+  );
+
+  const production = compareList(
+    getProduction(guessFilm),
+    getProduction(answer)
+  );
 
   row.appendChild(
     createCell(guessFilm.title || "Untitled", "no-match")
@@ -568,9 +682,13 @@ function selectGuess(film) {
   );
 
   if (alreadyGuessed) {
-    message.textContent = "You already guessed this film.";
+    message.textContent =
+      "You already guessed this film.";
+
     return;
   }
+
+  if (guesses.length >= MAX_GUESSES) return;
 
   guesses.push(film);
 
@@ -578,13 +696,18 @@ function selectGuess(film) {
 
   renderGuess(film);
 
+  // Save every guess immediately.
+  saveCurrentProgress(false, false);
+
   searchInput.value = "";
+
   suggestions.innerHTML = "";
   suggestions.classList.remove("active");
 
   message.textContent = "";
 
-  const correct = getFilmId(film) === getFilmId(answer);
+  const correct =
+    getFilmId(film) === getFilmId(answer);
 
   if (correct) {
     finishGame(true);
@@ -600,39 +723,37 @@ function selectGuess(film) {
    FINISH GAME
 -------------------------------------------------- */
 
-function finishGame(won) {
+function showFinishedScreen(won) {
   gameEnded = true;
 
   searchInput.disabled = true;
+
   suggestions.classList.remove("active");
 
-  // Hide the search section completely.
   searchSection.classList.add("hidden");
-
-  // Show the full-width YOU GOT IT banner.
   winSection.classList.remove("hidden");
 
-  const heading = document.getElementById("end-heading");
-
-  heading.textContent = won ? "YOU GOT IT!" : "GAME OVER!";
+  document.getElementById("end-heading").textContent =
+    won ? "YOU GOT IT!" : "GAME OVER!";
 
   document.getElementById("answer-title").textContent =
-    answer.title || answer.originalTitle || "Unknown Film";
+    answer.title ||
+    answer.originalTitle ||
+    "Unknown Film";
 
-  document.getElementById("end-description").textContent = won
-    ? `You identified the mystery film in ${guesses.length} ${guesses.length === 1 ? "guess" : "guesses"}!`
-    : `You used all ${MAX_GUESSES} guesses. Better luck next time!`;
+  document.getElementById("end-description").textContent =
+    won
+      ? `You identified the mystery film in ${guesses.length} ${guesses.length === 1 ? "guess" : "guesses"}!`
+      : `You used all ${MAX_GUESSES} guesses. Better luck next time!`;
+}
 
-  // Save the result for the Previous Puzzles drawer.
-  const storage = getStorage();
+function finishGame(won) {
+  gameEnded = true;
 
-  storage[getPuzzleKey(currentPuzzle)] = {
-    solved: won,
-    guesses: guesses.length,
-    completed: true
-  };
+  // Save completed result and all guesses.
+  saveCurrentProgress(true, won);
 
-  saveStorage(storage);
+  showFinishedScreen(won);
 
   renderPreviousPuzzles();
 }
@@ -641,49 +762,69 @@ function finishGame(won) {
    SHARE RESULT
 -------------------------------------------------- */
 
-document.getElementById("shareBtn").addEventListener("click", async () => {
-  const won = getFilmId(guesses[guesses.length - 1]) === getFilmId(answer);
+document.getElementById("shareBtn").addEventListener(
+  "click",
+  async () => {
+    const won =
+      getFilmId(guesses[guesses.length - 1]) ===
+      getFilmId(answer);
 
-  const result = won
-    ? `WORDelikula #${currentPuzzle.puzzle_number}\n${currentPuzzle.date}\n\nI guessed ${answer.title} in ${guesses.length}/${MAX_GUESSES} guesses!`
-    : `WORDelikula #${currentPuzzle.puzzle_number}\n${currentPuzzle.date}\n\nThe mystery film was ${answer.title}.`;
+    const result = won
+      ? `WORDelikula #${currentPuzzle.puzzle_number}\n${currentPuzzle.date}\n\nI guessed ${answer.title} in ${guesses.length}/${MAX_GUESSES} guesses!`
+      : `WORDelikula #${currentPuzzle.puzzle_number}\n${currentPuzzle.date}\n\nThe mystery film was ${answer.title}.`;
 
-  try {
-    if (navigator.share) {
-      await navigator.share({
-        title: "WORDelikula",
-        text: result
-      });
-    } else {
-      await navigator.clipboard.writeText(result);
-      message.textContent = "Result copied to clipboard!";
-    }
-  } catch (error) {
-    if (error.name !== "AbortError") {
-      try {
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: "WORDelikula",
+          text: result
+        });
+      } else {
         await navigator.clipboard.writeText(result);
-        message.textContent = "Result copied to clipboard!";
-      } catch {
-        message.textContent = "Unable to share automatically.";
+        message.textContent =
+          "Result copied to clipboard!";
+      }
+    } catch (error) {
+      if (error.name !== "AbortError") {
+        try {
+          await navigator.clipboard.writeText(result);
+
+          message.textContent =
+            "Result copied to clipboard!";
+        } catch {
+          message.textContent =
+            "Unable to share automatically.";
+        }
       }
     }
   }
-});
+);
 
 /* --------------------------------------------------
    PREVIOUS PUZZLES DRAWER
 -------------------------------------------------- */
 
-const drawer = document.getElementById("previousPuzzlesDrawer");
-const overlay = document.getElementById("drawerOverlay");
+const drawer = document.getElementById(
+  "previousPuzzlesDrawer"
+);
 
-document.getElementById("previousPuzzlesBtn").addEventListener("click", () => {
-  renderPreviousPuzzles();
-  drawer.classList.add("active");
-  overlay.classList.add("active");
-});
+const overlay = document.getElementById(
+  "drawerOverlay"
+);
 
-document.getElementById("closeDrawerBtn").addEventListener("click", closeDrawer);
+document
+  .getElementById("previousPuzzlesBtn")
+  .addEventListener("click", () => {
+    renderPreviousPuzzles();
+
+    drawer.classList.add("active");
+    overlay.classList.add("active");
+  });
+
+document
+  .getElementById("closeDrawerBtn")
+  .addEventListener("click", closeDrawer);
+
 overlay.addEventListener("click", closeDrawer);
 
 function closeDrawer() {
@@ -692,27 +833,41 @@ function closeDrawer() {
 }
 
 function renderPreviousPuzzles() {
-  const list = document.getElementById("previousPuzzleList");
+  const list = document.getElementById(
+    "previousPuzzleList"
+  );
+
   const storage = getStorage();
 
   const total = puzzles.length;
+
   const solved = puzzles.filter(puzzle =>
     storage[getPuzzleKey(puzzle)]?.completed &&
     storage[getPuzzleKey(puzzle)]?.solved
   ).length;
 
-  document.getElementById("totalPuzzles").textContent = total;
-  document.getElementById("solvedPuzzles").textContent = solved;
+  document.getElementById("totalPuzzles").textContent =
+    total;
+
+  document.getElementById("solvedPuzzles").textContent =
+    solved;
 
   list.innerHTML = "";
 
   [...puzzles].reverse().forEach(puzzle => {
     const progress = storage[getPuzzleKey(puzzle)];
-    const isSolved = progress?.completed && progress?.solved;
-    const isCompleted = progress?.completed;
-    const isSelected = currentPuzzle?.date === puzzle.date;
+
+    const isSolved =
+      progress?.completed && progress?.solved;
+
+    const isCompleted =
+      progress?.completed;
+
+    const isSelected =
+      currentPuzzle?.date === puzzle.date;
 
     const button = document.createElement("button");
+
     button.type = "button";
     button.className = "previous-puzzle-item";
 
@@ -721,24 +876,32 @@ function renderPreviousPuzzles() {
     }
 
     const info = document.createElement("div");
+
     info.className = "puzzle-info";
 
     const title = document.createElement("strong");
-    title.textContent = `Puzzle #${puzzle.puzzle_number}`;
+
+    title.textContent =
+      `Puzzle #${puzzle.puzzle_number}`;
 
     const date = document.createElement("span");
+
     date.textContent = formatDate(puzzle.date);
 
     info.appendChild(title);
     info.appendChild(date);
 
     const status = document.createElement("span");
+
     status.className = "puzzle-status";
 
     if (isSolved) {
       status.textContent = "SOLVED · VIEW";
     } else if (isCompleted) {
       status.textContent = "FAILED · VIEW";
+      status.classList.add("not-solved");
+    } else if (progress?.guessIds?.length) {
+      status.textContent = "IN PROGRESS";
       status.classList.add("not-solved");
     } else {
       status.textContent = "PLAY";
@@ -750,15 +913,21 @@ function renderPreviousPuzzles() {
 
     button.addEventListener("click", () => {
       loadPuzzle(puzzle);
+
       closeDrawer();
-      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+      });
     });
 
     list.appendChild(button);
   });
 
   if (!puzzles.length) {
-    list.innerHTML = '<p class="archive-empty">No previous puzzles yet.</p>';
+    list.innerHTML =
+      '<p class="archive-empty">No previous puzzles yet.</p>';
   }
 }
 

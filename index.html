@@ -1,0 +1,94 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080808">
+  <meta name="description" content="WORDelikula - Guess the mystery Filipino film.">
+  <title>WORDelikula | A Filipino Film Guessing Game</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <main class="game-container">
+
+    <header class="header">
+      <div class="brand">WORD<span>ELIKULA</span></div>
+      <p class="subtitle">A FILIPINO FILM GUESSING GAME</p>
+      <div class="date-display" id="puzzle-date">LOADING PUZZLE...</div>
+    </header>
+
+    <section class="instructions">
+      <div class="legend">
+        <span><i class="dot green"></i> Exact match</span>
+        <span><i class="dot yellow"></i> Close</span>
+        <span><i class="dot orange"></i> Near</span>
+        <span><i class="dot gray"></i> No match</span>
+      </div>
+      <p>Guess the mystery Filipino film by comparing its attributes.</p>
+    </section>
+
+    <section class="search-section">
+      <div class="search-wrapper">
+        <input
+          type="text"
+          id="film-search"
+          placeholder="Search for a Filipino film..."
+          autocomplete="off"
+          disabled
+        >
+        <div id="suggestions" class="suggestions"></div>
+      </div>
+      <p class="search-hint">Type a film title and select your guess.</p>
+      <div id="message" class="message"></div>
+    </section>
+
+    <section class="stats">
+      <div>
+        <span id="guess-count">0</span>
+        <small>GUESSES</small>
+      </div>
+    </section>
+
+    <section class="results-section">
+      <div class="table-scroll">
+        <table id="results-table">
+          <thead>
+            <tr>
+              <th>FILM</th>
+              <th>YEAR</th>
+              <th>GENRE</th>
+              <th>DIRECTOR</th>
+              <th>WRITER</th>
+              <th>RUNTIME</th>
+              <th>COMMON ACTOR</th>
+              <th>PRODUCTION COMPANY</th>
+            </tr>
+          </thead>
+          <tbody id="results-body">
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="win-section" class="win-section hidden">
+      <div class="win-content">
+        <div class="win-icon">✦</div>
+        <h2>YOU GOT IT!</h2>
+        <p>The mystery film was:</p>
+        <h3 id="answer-title"></h3>
+        <p id="win-description"></p>
+        <button onclick="location.reload()">PLAY AGAIN</button>
+      </div>
+    </section>
+
+    <footer>
+      <p>WORDelikula · A Pelikula Game</p>
+    </footer>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

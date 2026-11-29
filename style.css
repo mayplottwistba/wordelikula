@@ -716,3 +716,32 @@ body {
     padding: 25px 20px;
   }
 }
+
+/* REDUCE RESULT GRID HEIGHT */
+.results-table tbody tr {
+  height: 85px !important;
+}
+
+.results-table tbody td {
+  height: 85px !important;
+  padding: 8px 10px !important;
+  font-size: 13px !important;
+  line-height: 1.3 !important;
+  vertical-align: middle;
+}
+
+/* Make the text more compact */
+.results-table td:nth-child(7) {
+  font-size: 11px !important;
+  line-height: 1.2 !important;
+}
+
+/* Reduce spacing between rows */
+.results-table {
+  border-spacing: 6px !important;
+}
+
+/* Keep cells from looking too bulky */
+.results-table td {
+  border-radius: 10px !important;
+}

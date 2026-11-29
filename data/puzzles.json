@@ -1,51 +1,137 @@
-{
-  "game": "WORDelikula",
-  "version": "1.0",
-  "puzzles": [
-    {
-      "puzzle_number": 1,
-      "date": "2026-11-22",
-      "filmId": "112139"
-    },
-    {
-      "puzzle_number": 2,
-      "date": "2026-11-23",
-      "filmId": "539854"
-    },
-    {
-      "puzzle_number": 3,
-      "date": "2026-11-24",
-      "filmId": "552621"
-    },
-    {
-      "puzzle_number": 4,
-      "date": "2026-11-25",
-      "filmId": "1181465"
-    },
-    {
-      "puzzle_number": 5,
-      "date": "2026-11-26",
-      "filmId": "627674"
-    },
-    {
-      "puzzle_number": 6,
-      "date": "2026-11-27",
-      "filmId": "209968"
-    },
-    {
-      "puzzle_number": 7,
-      "date": "2026-11-28",
-      "filmId": "362004"
-    },
-    {
-      "puzzle_number": 8,
-      "date": "2026-11-29",
-      "filmId": "112139"
-    },
-    {
-      "puzzle_number": 9,
-      "date": "2026-11-30",
-      "filmId": "480651"
-    }
-  ]
-}
+[
+  {
+    "puzzle_number": 1,
+    "date": "2026-11-04",
+    "filmId": "137373"
+  },
+  {
+    "puzzle_number": 2,
+    "date": "2026-11-05",
+    "filmId": "35881"
+  },
+  {
+    "puzzle_number": 3,
+    "date": "2026-11-06",
+    "filmId": "622348"
+  },
+  {
+    "puzzle_number": 4,
+    "date": "2026-11-07",
+    "filmId": "466042"
+  },
+  {
+    "puzzle_number": 5,
+    "date": "2026-11-08",
+    "filmId": "227979"
+  },
+  {
+    "puzzle_number": 6,
+    "date": "2026-11-09",
+    "filmId": "367697"
+  },
+  {
+    "puzzle_number": 7,
+    "date": "2026-11-10",
+    "filmId": "336172"
+  },
+  {
+    "puzzle_number": 8,
+    "date": "2026-11-11",
+    "filmId": "750327"
+  },
+  {
+    "puzzle_number": 9,
+    "date": "2026-11-12",
+    "filmId": "39076"
+  },
+  {
+    "puzzle_number": 10,
+    "date": "2026-11-13",
+    "filmId": "1561336"
+  },
+  {
+    "puzzle_number": 11,
+    "date": "2026-11-14",
+    "filmId": "263467"
+  },
+  {
+    "puzzle_number": 12,
+    "date": "2026-11-15",
+    "filmId": "223965"
+  },
+  {
+    "puzzle_number": 13,
+    "date": "2026-11-16",
+    "filmId": "255432"
+  },
+  {
+    "puzzle_number": 14,
+    "date": "2026-11-17",
+    "filmId": "1143183"
+  },
+  {
+    "puzzle_number": 15,
+    "date": "2026-11-18",
+    "filmId": "210234"
+  },
+  {
+    "puzzle_number": 16,
+    "date": "2026-11-19",
+    "filmId": "56126"
+  },
+  {
+    "puzzle_number": 17,
+    "date": "2026-11-20",
+    "filmId": "1473592"
+  },
+  {
+    "puzzle_number": 18,
+    "date": "2026-11-21",
+    "filmId": "157004"
+  },
+  {
+    "puzzle_number": 19,
+    "date": "2026-11-22",
+    "filmId": "112139"
+  },
+  {
+    "puzzle_number": 20,
+    "date": "2026-11-23",
+    "filmId": "539854"
+  },
+  {
+    "puzzle_number": 21,
+    "date": "2026-11-24",
+    "filmId": "552621"
+  },
+  {
+    "puzzle_number": 22,
+    "date": "2026-11-25",
+    "filmId": "1181465"
+  },
+  {
+    "puzzle_number": 23,
+    "date": "2026-11-26",
+    "filmId": "627674"
+  },
+  {
+    "puzzle_number": 24,
+    "date": "2026-11-27",
+    "filmId": "209968"
+  },
+  {
+    "puzzle_number": 25,
+    "date": "2026-11-28",
+    "filmId": "362004"
+  },
+  {
+    "puzzle_number": 26,
+    "date": "2026-11-29",
+    "filmId": "112139"
+  },
+  {
+    "puzzle_number": 27,
+    "date": "2026-11-30",
+    "filmId": "480651"
+  }
+]

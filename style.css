@@ -745,3 +745,69 @@ body {
 .results-table td {
   border-radius: 10px !important;
 }
+
+.search-wrapper {
+  position: relative;
+  width: 100%;
+  z-index: 100;
+}
+
+.suggestions {
+  display: none;
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  max-height: 350px;
+  overflow-y: auto;
+  background: #202020;
+  border: 1px solid #444;
+  border-radius: 12px;
+  z-index: 9999;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+}
+
+.suggestions:not(:empty) {
+  display: block;
+}
+
+.suggestion-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 14px 18px;
+  border: 0;
+  border-bottom: 1px solid #383838;
+  background: transparent;
+  color: #fff;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.suggestion-item:last-child {
+  border-bottom: 0;
+}
+
+.suggestion-item:hover,
+.suggestion-item:focus {
+  background: #176333;
+  outline: none;
+}
+
+.suggestion-item span {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.suggestion-item small {
+  color: #aaa;
+  font-size: 12px;
+}
+
+.suggestion-empty {
+  padding: 16px 18px;
+  color: #aaa;
+  font-size: 14px;
+}

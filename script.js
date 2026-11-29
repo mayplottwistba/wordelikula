@@ -930,7 +930,7 @@ function generateShareResult() {
     `Guesses: ${guesses.length}/${MAX_GUESSES}`,
     won ? "I got it! 🎉" : "Better luck next time!",
     "",
-    "Play WORDelikula!"
+    "https://mayplottwistba.github.io/wordelikula/"
   ];
 
   return result.join("\n");

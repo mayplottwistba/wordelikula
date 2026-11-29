@@ -4,8 +4,48 @@
   "puzzles": [
     {
       "puzzle_number": 1,
+      "date": "2026-11-22",
+      "filmId": "112139"
+    },
+    {
+      "puzzle_number": 2,
+      "date": "2026-11-23",
+      "filmId": "539854"
+    },
+    {
+      "puzzle_number": 3,
+      "date": "2026-11-24",
+      "filmId": "552621"
+    },
+    {
+      "puzzle_number": 4,
+      "date": "2026-11-25",
+      "filmId": "1181465"
+    },
+    {
+      "puzzle_number": 5,
+      "date": "2026-11-26",
+      "filmId": "627674"
+    },
+    {
+      "puzzle_number": 6,
+      "date": "2026-11-27",
+      "filmId": "209968"
+    },
+    {
+      "puzzle_number": 7,
+      "date": "2026-11-28",
+      "filmId": "362004"
+    },
+    {
+      "puzzle_number": 8,
       "date": "2026-11-29",
-      "filmId": "205015"
+      "filmId": "112139"
+    },
+    {
+      "puzzle_number": 9,
+      "date": "2026-11-30",
+      "filmId": "480651"
     }
   ]
 }

@@ -491,7 +491,7 @@ searchInput.addEventListener("input", () => {
     const title = document.createElement("span");
 
     title.className = "suggestion-title";
-    title.textContent = film.title || film.originalTitle || "Untitled";
+    title.textContent = film.originalTitle || film.title || "Untitled";
 
     const year = document.createElement("span");
 
@@ -767,7 +767,10 @@ function renderGuess(guessFilm) {
   );
 
   row.appendChild(
-    createCell(guessFilm.title || "Untitled", "no-match")
+    createCell(
+  guessFilm.originalTitle || guessFilm.title || "Untitled",
+  "no-match"
+)
   );
 
   row.appendChild(
@@ -864,7 +867,7 @@ function showFinishedScreen(won) {
     won ? "YOU GOT IT!" : "GAME OVER!";
 
   document.getElementById("answer-title").textContent =
-    answer.title || answer.originalTitle || "Unknown Film";
+  answer.originalTitle || answer.title || "Unknown Film";
 
   document.getElementById("end-description").textContent =
     won

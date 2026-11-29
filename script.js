@@ -404,20 +404,18 @@ function compareCategory(guessValues, answerValues) {
 function compareCast(guessValues, answerValues) {
     const common = findCommon(guessValues, answerValues);
 
-    if (common.length > 0) {
+    if (common.length === 0) {
         return {
-            status: "correct",
-            value: "EVERYONE",
-            subtitle: "COMMON VALUE"
+            status: "no-match",
+            value: "NONE",
+            subtitle: "NO COMMON VALUE"
         };
     }
 
     return {
-        status: "no-match",
-        value: guessValues.length
-            ? guessValues.join(", ")
-            : "N/A",
-        subtitle: "NO COMMON VALUE"
+        status: "correct",
+        value: "EVERYONE",
+        subtitle: "COMMON VALUE"
     };
 }
 

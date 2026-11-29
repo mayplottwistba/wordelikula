@@ -884,48 +884,241 @@ function finishGame(won) {
   renderPreviousPuzzles();
 }
 
-/* --------------------------------------------------
-   SHARE RESULT
--------------------------------------------------- */
 
-document.getElementById("shareBtn").addEventListener(
-  "click",
-  async () => {
-    if (!answer || !currentPuzzle) return;
+/* =========================================
+   WORDelikula SHARE RESULTS
+========================================= */
 
-    const won =
-      guesses.length > 0 &&
-      getFilmId(guesses[guesses.length - 1]) ===
-      getFilmId(answer);
+const shareBtn = document.getElementById("shareBtn");
 
-    const result = won
-      ? `WORDelikula #${currentPuzzle.puzzle_number}\n${currentPuzzle.date}\n\nI guessed ${answer.title} in ${guesses.length}/${MAX_GUESSES} guesses!`
-      : `WORDelikula #${currentPuzzle.puzzle_number}\n${currentPuzzle.date}\n\nThe mystery film was ${answer.title}.`;
+const shareColors = {
+  exact: "🟩",
+  close: "🟨",
+  near: "🟧",
+  "no-match": "⬛"
+};
 
-    try {
-      if (navigator.share) {
-        await navigator.share({
-          title: "WORDelikula",
-          text: result
-        });
-      } else {
-        await navigator.clipboard.writeText(result);
+function generateShareResult() {
+  const date = formatDate(currentPuzzle.date);
 
-        message.textContent = "Result copied to clipboard!";
-      }
-    } catch (error) {
-      if (error.name !== "AbortError") {
-        try {
-          await navigator.clipboard.writeText(result);
+  const rows = Array.from(resultsBody.children)
+    .slice(0, guesses.length);
 
-          message.textContent = "Result copied to clipboard!";
-        } catch {
-          message.textContent = "Unable to share automatically.";
-        }
-      }
+  const pattern = rows.map(row => {
+    // Exclude FILM column.
+    // Share only the seven comparison categories.
+    return Array.from(row.children)
+      .slice(1, 8)
+      .map(cell => {
+        const status = ["exact", "close", "near", "no-match"]
+          .find(color => cell.classList.contains(color));
+
+        return shareColors[status] || "⬛";
+      })
+      .join("");
+  }).join("\n");
+
+  const won = guesses.length > 0 &&
+    getFilmId(guesses[guesses.length - 1]) ===
+    getFilmId(answer);
+
+  const result = [
+    `PelikuLARO | WordeLIKULA - ${date}`,
+    "",
+    pattern,
+    "",
+    `Guesses: ${guesses.length}/${MAX_GUESSES}`,
+    won ? "I got it! 🎉" : "Better luck next time!",
+    "",
+    "Play WORDelikula!"
+  ];
+
+  return result.join("\n");
+}
+
+/* CREATE MODAL */
+
+function createShareModal() {
+  if (document.getElementById("shareModalOverlay")) return;
+
+  const overlay = document.createElement("div");
+
+  overlay.id = "shareModalOverlay";
+  overlay.className = "share-modal-overlay";
+
+  overlay.innerHTML = `
+    <div class="share-modal">
+
+      <div class="share-modal-eyebrow">
+        SHOW OFF YOUR RESULTS
+      </div>
+
+      <h2 class="share-modal-title">
+        Share Results
+      </h2>
+
+      <p class="share-modal-description">
+        Copy your results and challenge your friends!
+      </p>
+
+      <button
+        type="button"
+        class="share-modal-close"
+        id="closeShareModal"
+        aria-label="Close"
+      >
+        ×
+      </button>
+
+      <div class="share-result-wrapper">
+
+        <textarea
+          class="share-result-text"
+          id="shareResultText"
+          readonly
+          spellcheck="false"
+        ></textarea>
+
+        <button
+          type="button"
+          class="share-copy-btn"
+          id="copyShareResult"
+          aria-label="Copy results"
+          title="Copy results"
+        >
+          <svg
+            width="23"
+            height="23"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="8" y="8" width="13" height="13" rx="2"/>
+            <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>
+          </svg>
+        </button>
+
+      </div>
+
+      <div class="share-modal-footer" id="shareModalStatus">
+        Ready to copy!
+      </div>
+
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+
+  document.getElementById("closeShareModal")
+    .addEventListener("click", closeShareModal);
+
+  overlay.addEventListener("click", event => {
+    if (event.target === overlay) {
+      closeShareModal();
+    }
+  });
+
+  document.getElementById("copyShareResult")
+    .addEventListener("click", copyShareResult);
+
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      closeShareModal();
+    }
+  });
+}
+
+/* OPEN MODAL */
+
+function openShareModal() {
+  if (!currentPuzzle || !answer || !gameEnded) return;
+
+  createShareModal();
+
+  const overlay = document.getElementById("shareModalOverlay");
+
+  const textarea = document.getElementById("shareResultText");
+
+  const status = document.getElementById("shareModalStatus");
+
+  const copyButton = document.getElementById("copyShareResult");
+
+  textarea.value = generateShareResult();
+
+  status.textContent = "Ready to copy!";
+
+  copyButton.classList.remove("copied");
+
+  overlay.classList.add("active");
+}
+
+/* CLOSE MODAL */
+
+function closeShareModal() {
+  const overlay = document.getElementById("shareModalOverlay");
+
+  if (overlay) {
+    overlay.classList.remove("active");
+  }
+}
+
+/* COPY RESULTS */
+
+async function copyShareResult() {
+  const textarea = document.getElementById("shareResultText");
+
+  const status = document.getElementById("shareModalStatus");
+
+  const copyButton = document.getElementById("copyShareResult");
+
+  const text = textarea.value;
+
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    textarea.focus();
+    textarea.select();
+
+    const copied = document.execCommand("copy");
+
+    if (!copied) {
+      status.textContent = "Unable to copy. Please select the text manually.";
+      return;
     }
   }
-);
+
+  status.textContent = "Copied successfully!";
+
+  copyButton.classList.add("copied");
+
+  copyButton.innerHTML = "✓";
+
+  setTimeout(() => {
+    copyButton.innerHTML = `
+      <svg
+        width="23"
+        height="23"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <rect x="8" y="8" width="13" height="13" rx="2"/>
+        <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>
+      </svg>
+    `;
+  }, 1800);
+}
+
+/* SHARE BUTTON */
+
+shareBtn.addEventListener("click", openShareModal);
+
 
 /* --------------------------------------------------
    PREVIOUS PUZZLES DRAWER

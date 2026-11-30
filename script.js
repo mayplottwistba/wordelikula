@@ -13,6 +13,7 @@ let guesses = [];
 let gameEnded = false;
 let currentPuzzleDate = "";
 let activeCalendarDate = "";
+let finishReason = "";
 
 const searchInput = document.getElementById("film-search");
 const suggestions = document.getElementById("suggestions");
@@ -24,6 +25,8 @@ const winSection = document.getElementById("win-section");
 
 const guessCountElement = document.getElementById("guess-count");
 const puzzleDateElement = document.getElementById("puzzle-date");
+
+const giveUpBtn = document.getElementById("giveUpBtn");
 
 /* --------------------------------------------------
    DATA HELPERS
@@ -253,12 +256,15 @@ async function fetchWordelikulaPuzzleByDate(date) {
     if (response.status === 403) {
       throw new Error("This puzzle has not been released yet.");
     }
+
     if (response.status === 404) {
       throw new Error("Puzzle not found.");
     }
+
     throw new Error(`Puzzle API returned HTTP ${response.status}.`);
   }
-     const data = await response.json();
+
+  const data = await response.json();
 
   if (!data.success || !data.puzzle) {
     throw new Error(data.error || "Unable to retrieve this puzzle.");
@@ -277,6 +283,8 @@ async function initializeGame() {
     puzzleDateElement.textContent = "LOADING PUZZLE...";
     message.textContent = "Loading today's WORDelikula puzzle...";
     searchInput.disabled = true;
+
+    if (giveUpBtn) giveUpBtn.disabled = true;
 
     const [filmsResponse, latestPuzzle, archivePuzzles] = await Promise.all([
       fetch(FILMS_URL, { cache: "no-cache" }),
@@ -303,13 +311,20 @@ async function initializeGame() {
     if (!latestPuzzle) {
       currentPuzzle = null;
       activeCalendarDate = "";
+
       renderPreviousPuzzles();
 
       puzzleDateElement.textContent = "NO PUZZLE AVAILABLE";
       searchInput.disabled = true;
+
+      if (giveUpBtn) giveUpBtn.disabled = true;
+
       searchSection.classList.remove("hidden");
       winSection.classList.add("hidden");
-      message.textContent = "No Wordelikula puzzle has been released yet. Please check back soon.";
+
+      message.textContent =
+        "No Wordelikula puzzle has been released yet. Please check back soon.";
+
       renderEmptyRows();
       return;
     }
@@ -318,9 +333,15 @@ async function initializeGame() {
     activeCalendarDate = latestPuzzle.date;
 
     // Keep the latest full puzzle in memory for the current session.
-    const archiveIndex = puzzles.findIndex(puzzle => puzzle.date === latestPuzzle.date);
+    const archiveIndex = puzzles.findIndex(
+      puzzle => puzzle.date === latestPuzzle.date
+    );
+
     if (archiveIndex >= 0) {
-      puzzles[archiveIndex] = { ...puzzles[archiveIndex], ...latestPuzzle };
+      puzzles[archiveIndex] = {
+        ...puzzles[archiveIndex],
+        ...latestPuzzle
+      };
     } else {
       puzzles.push(latestPuzzle);
       puzzles.sort((a, b) => a.date.localeCompare(b.date));
@@ -334,7 +355,10 @@ async function initializeGame() {
 
     puzzleDateElement.textContent = "ERROR LOADING GAME";
     message.textContent = error.message || "Unable to load the game.";
+
     searchInput.disabled = true;
+
+    if (giveUpBtn) giveUpBtn.disabled = true;
   }
 }
 
@@ -342,7 +366,11 @@ async function initializeGame() {
    SAVE PROGRESS
 -------------------------------------------------- */
 
-function saveCurrentProgress(completed = false, solved = false) {
+function saveCurrentProgress(
+  completed = false,
+  solved = false,
+  reason = ""
+) {
   if (!currentPuzzle) return;
 
   const storage = getStorage();
@@ -351,6 +379,7 @@ function saveCurrentProgress(completed = false, solved = false) {
     version: currentPuzzle.version || 1,
     completed,
     solved,
+    reason,
     guesses: guesses.length,
     guessIds: guesses.map(getFilmId)
   };
@@ -371,7 +400,11 @@ async function loadPuzzle(puzzle) {
     if (!puzzle.filmId && !puzzle.film_id) {
       message.textContent = "Loading selected puzzle...";
       searchInput.disabled = true;
+
+      if (giveUpBtn) giveUpBtn.disabled = true;
+
       puzzle = await fetchWordelikulaPuzzleByDate(puzzle.date);
+
     } else if (puzzle.film_id && !puzzle.filmId) {
       puzzle = {
         ...puzzle,
@@ -393,14 +426,20 @@ async function loadPuzzle(puzzle) {
 
     if (!answer) {
       puzzleDateElement.textContent = "PUZZLE FILM NOT FOUND";
+
       message.textContent =
         `No film found with ID ${currentPuzzle.filmId}. Check films.json.`;
+
       searchInput.disabled = true;
+
+      if (giveUpBtn) giveUpBtn.disabled = true;
+
       return;
     }
 
     guesses = [];
     gameEnded = false;
+    finishReason = "";
 
     resultsBody.innerHTML = "";
     guessCountElement.textContent = "0";
@@ -414,6 +453,8 @@ async function loadPuzzle(puzzle) {
     searchInput.disabled = false;
     searchInput.value = "";
 
+    if (giveUpBtn) giveUpBtn.disabled = false;
+
     message.textContent = "";
 
     suggestions.innerHTML = "";
@@ -425,9 +466,13 @@ async function loadPuzzle(puzzle) {
 
   } catch (error) {
     console.error("Unable to load selected puzzle:", error);
+
     puzzleDateElement.textContent = "ERROR LOADING PUZZLE";
     message.textContent = error.message || "Unable to load this puzzle.";
+
     searchInput.disabled = true;
+
+    if (giveUpBtn) giveUpBtn.disabled = true;
   }
 }
 
@@ -454,12 +499,15 @@ function restoreProgress(puzzle) {
 
     guesses = [];
     gameEnded = false;
+    finishReason = "";
 
     resultsBody.innerHTML = "";
     guessCountElement.textContent = "0";
 
     searchInput.disabled = false;
     searchInput.value = "";
+
+    if (giveUpBtn) giveUpBtn.disabled = false;
 
     searchSection.classList.remove("hidden");
     winSection.classList.add("hidden");
@@ -493,44 +541,31 @@ function restoreProgress(puzzle) {
 
   guessCountElement.textContent = guesses.length;
 
-  // Fix corrupted completion records.
-  if (progress.completed && guesses.length === 0) {
-    delete storage[key];
+  // Restore a completed puzzle, including one ended by GIVE UP.
+  if (progress.completed) {
+    finishReason = progress.reason || "";
 
-    saveStorage(storage);
+    // Repair inconsistent records where a correct answer was not saved as solved.
+    if (guesses.length > 0) {
+      const lastGuess = guesses[guesses.length - 1];
 
-    gameEnded = false;
-    searchInput.disabled = false;
+      const actuallyWon =
+        getFilmId(lastGuess) === getFilmId(answer);
 
-    searchSection.classList.remove("hidden");
-    winSection.classList.add("hidden");
+      if (actuallyWon && !progress.solved) {
+        saveCurrentProgress(true, true, "");
+        showFinishedScreen(true, "");
+        return;
+      }
 
-    guessCountElement.textContent = "0";
-
-    renderPreviousPuzzles();
-
-    return;
-  }
-
-  // Repair inconsistent completed records.
-  if (progress.completed && guesses.length > 0) {
-    const lastGuess = guesses[guesses.length - 1];
-
-    const actuallyWon =
-      getFilmId(lastGuess) === getFilmId(answer);
-
-    if (progress.solved && !actuallyWon) {
-      saveCurrentProgress(false, false);
-      return;
+      if (progress.solved && !actuallyWon) {
+        saveCurrentProgress(false, false, "");
+        finishReason = "";
+        return;
+      }
     }
 
-    if (!progress.solved && actuallyWon) {
-      saveCurrentProgress(true, true);
-      showFinishedScreen(true);
-      return;
-    }
-
-    showFinishedScreen(Boolean(progress.solved));
+    showFinishedScreen(Boolean(progress.solved), finishReason);
     return;
   }
 
@@ -683,6 +718,7 @@ searchInput.addEventListener("keydown", event => {
     suggestions.classList.remove("active");
   }
 });
+
 /* --------------------------------------------------
    COMPARISON HELPERS
 -------------------------------------------------- */
@@ -1006,13 +1042,34 @@ function selectGuess(film) {
 }
 
 /* --------------------------------------------------
+   GIVE UP BUTTON
+-------------------------------------------------- */
+
+if (giveUpBtn) {
+  giveUpBtn.addEventListener("click", () => {
+    if (gameEnded || !currentPuzzle || !answer) return;
+
+    const confirmed = window.confirm(
+      "Are you sure you want to give up? The mystery film will be revealed and this puzzle will be marked as failed."
+    );
+
+    if (!confirmed) return;
+
+    finishGame(false, "give-up");
+  });
+}
+
+/* --------------------------------------------------
    FINISH GAME
 -------------------------------------------------- */
 
-function showFinishedScreen(won) {
+function showFinishedScreen(won, reason = "") {
   gameEnded = true;
+  finishReason = reason;
 
   searchInput.disabled = true;
+
+  if (giveUpBtn) giveUpBtn.disabled = true;
 
   suggestions.classList.remove("active");
 
@@ -1022,26 +1079,39 @@ function showFinishedScreen(won) {
   document.getElementById("end-heading").textContent =
     won ? "YOU GOT IT!" : "GAME OVER!";
 
-  const answerTitle = answer.originalTitle || answer.title || "Unknown Film";
+  const answerTitle =
+    answer.originalTitle || answer.title || "Unknown Film";
+
   const answerYear = getYear(answer);
 
   document.getElementById("answer-title").textContent =
     answerYear ? `${answerTitle} (${answerYear})` : answerTitle;
 
-  document.getElementById("end-description").textContent =
-    won
-      ? `You identified the mystery film in ${guesses.length} ${guesses.length === 1 ? "guess" : "guesses"}!`
-      : `You used all ${MAX_GUESSES} guesses. Better luck next time!`;
+  let description = "";
+
+  if (won) {
+    description =
+      `You identified the mystery film in ${guesses.length} ${guesses.length === 1 ? "guess" : "guesses"}!`;
+  } else if (reason === "give-up") {
+    description =
+      "You gave up on this puzzle. Better luck next time!";
+  } else {
+    description =
+      `You used all ${MAX_GUESSES} guesses. Better luck next time!`;
+  }
+
+  document.getElementById("end-description").textContent = description;
 }
 
-function finishGame(won) {
+function finishGame(won, reason = "") {
   if (gameEnded) return;
 
   gameEnded = true;
+  finishReason = reason;
 
-  saveCurrentProgress(true, won);
+  saveCurrentProgress(true, won, reason);
 
-  showFinishedScreen(won);
+  showFinishedScreen(won, reason);
 
   renderPreviousPuzzles();
 }
@@ -1081,19 +1151,28 @@ function generateShareResult() {
     getFilmId(guesses[guesses.length - 1]) ===
     getFilmId(answer);
 
+  let resultMessage = "Better luck next time!";
+
+  if (won) {
+    resultMessage = "I got it! 🎉";
+  } else if (finishReason === "give-up") {
+    resultMessage = "I gave up! 🏳️";
+  }
+
   const result = [
     `PelikuLARO | WordeLIKULA - ${date}`,
     "",
     pattern,
     "",
     `Guesses: ${guesses.length}/${MAX_GUESSES}`,
-    won ? "I got it! 🎉" : "Better luck next time!",
+    resultMessage,
     "",
     "https://mayplottwistba.github.io/wordelikula/"
   ];
 
   return result.join("\n");
 }
+
 /* CREATE MODAL */
 
 function createShareModal() {
@@ -1313,10 +1392,14 @@ function closeDrawer() {
 function renderPreviousPuzzles() {
   const list = document.getElementById("previousPuzzleList");
   const storage = getStorage();
-  const visiblePuzzles = [...puzzles].sort((a, b) => b.date.localeCompare(a.date));
+
+  const visiblePuzzles = [...puzzles].sort(
+    (a, b) => b.date.localeCompare(a.date)
+  );
 
   const solved = puzzles.filter(puzzle => {
     const progress = storage[getPuzzleKey(puzzle)];
+
     return (
       progress?.completed &&
       progress?.solved &&
@@ -1340,41 +1423,47 @@ function renderPreviousPuzzles() {
       progress.guessIds.length > 0;
 
     const isCompleted =
-      progress?.completed &&
-      Array.isArray(progress.guessIds) &&
-      progress.guessIds.length > 0;
+      progress?.completed;
 
     const isSelected = currentPuzzle?.date === puzzle.date;
 
     const button = document.createElement("button");
+
     button.type = "button";
     button.className = "previous-puzzle-item";
 
     if (isSelected) button.classList.add("selected");
 
     const info = document.createElement("div");
+
     info.className = "puzzle-info";
 
     const title = document.createElement("strong");
+
     title.textContent = `Puzzle #${puzzle.puzzle_number}`;
 
     const date = document.createElement("span");
+
     date.textContent = formatDate(puzzle.date);
 
     info.appendChild(title);
     info.appendChild(date);
 
     const status = document.createElement("span");
+
     status.className = "puzzle-status";
 
     if (isSolved) {
       status.textContent = "SOLVED · VIEW";
+
     } else if (isCompleted) {
       status.textContent = "FAILED · VIEW";
       status.classList.add("not-solved");
+
     } else if (progress?.guessIds?.length) {
       status.textContent = "IN PROGRESS";
       status.classList.add("not-solved");
+
     } else {
       status.textContent = "PLAY";
       status.classList.add("not-solved");
@@ -1385,15 +1474,21 @@ function renderPreviousPuzzles() {
 
     button.addEventListener("click", async () => {
       closeDrawer();
+
       await loadPuzzle(puzzle);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+      });
     });
 
     list.appendChild(button);
   });
 
   if (!visiblePuzzles.length) {
-    list.innerHTML = '<p class="archive-empty">No previous puzzles yet.</p>';
+    list.innerHTML =
+      '<p class="archive-empty">No previous puzzles yet.</p>';
   }
 }
 
@@ -1405,30 +1500,45 @@ initializeGame();
 
 // Ask the Worker for the latest released puzzle periodically.
 // The device date is not used to decide which puzzle is available.
+
 async function checkForNewDailyPuzzle() {
   try {
     const latestPuzzle = await fetchWordelikulaToday();
+
     if (!latestPuzzle) return;
 
     if (latestPuzzle.date !== activeCalendarDate) {
       activeCalendarDate = latestPuzzle.date;
 
-      const archiveIndex = puzzles.findIndex(puzzle => puzzle.date === latestPuzzle.date);
+      const archiveIndex = puzzles.findIndex(
+        puzzle => puzzle.date === latestPuzzle.date
+      );
+
       if (archiveIndex >= 0) {
-        puzzles[archiveIndex] = { ...puzzles[archiveIndex], ...latestPuzzle };
+        puzzles[archiveIndex] = {
+          ...puzzles[archiveIndex],
+          ...latestPuzzle
+        };
+
       } else {
         puzzles.push({
           puzzle_number: latestPuzzle.puzzle_number,
           date: latestPuzzle.date
         });
+
         puzzles.sort((a, b) => a.date.localeCompare(b.date));
       }
 
       await loadPuzzle(latestPuzzle);
+
       renderPreviousPuzzles();
     }
+
   } catch (error) {
-    console.error("Unable to check for a new Wordelikula puzzle:", error);
+    console.error(
+      "Unable to check for a new Wordelikula puzzle:",
+      error
+    );
   }
 }
 

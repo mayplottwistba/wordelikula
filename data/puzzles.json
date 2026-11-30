@@ -133,5 +133,25 @@
     "puzzle_number": 27,
     "date": "2026-11-30",
     "filmId": "480651"
+  },
+  {
+    "puzzle_number": 28,
+    "date": "2026-12-01",
+    "filmId": "1428213"
+  },
+  {
+    "puzzle_number": 29,
+    "date": "2026-12-02",
+    "filmId": "638240"
+  },
+  {
+    "puzzle_number": 30,
+    "date": "2026-12-03",
+    "filmId": "315693"
+  },
+  {
+    "puzzle_number": 31,
+    "date": "2026-12-04",
+    "filmId": "428361"
   }
 ]

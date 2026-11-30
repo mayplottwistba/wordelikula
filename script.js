@@ -226,10 +226,8 @@ async function initializeGame() {
 
     const today = getLocalDateString();
 
-    // Track the current Philippine date.
     activeCalendarDate = today;
 
-    // Always load today's puzzle by default.
     currentPuzzle = puzzles.find(
       puzzle => puzzle.date === today
     );
@@ -290,7 +288,6 @@ function saveCurrentProgress(completed = false, solved = false) {
 function loadPuzzle(puzzle) {
   if (!puzzle) return;
 
-  // Never allow future puzzles to be opened.
   if (puzzle.date > getLocalDateString()) {
     message.textContent = "This puzzle is not available yet.";
     return;
@@ -352,12 +349,11 @@ function restoreProgress(puzzle) {
 
   if (!progress) return;
 
-  // Check puzzle version.
   // Old saved records without a version are treated as version 1.
   const currentVersion = puzzle.version || 1;
   const savedVersion = progress.version || 1;
 
-  // If the puzzle version changed, reset its saved progress.
+  // Reset progress if the puzzle version changed.
   if (savedVersion !== currentVersion) {
     delete storage[key];
     saveStorage(storage);
@@ -510,9 +506,34 @@ searchInput.addEventListener("input", () => {
         philippine.includes(query)
       );
     })
-    .filter(film => !guesses.some(
-      guess => getFilmId(guess) === getFilmId(film)
-    ))
+
+    // Keep already-guessed films visible.
+    // Exact title matches appear first.
+    .sort((a, b) => {
+      const aTitle = normalize(a.title);
+      const bTitle = normalize(b.title);
+      const aOriginal = normalize(a.originalTitle);
+      const bOriginal = normalize(b.originalTitle);
+
+      const aExact = aTitle === query || aOriginal === query;
+      const bExact = bTitle === query || bOriginal === query;
+
+      if (aExact && !bExact) return -1;
+      if (!aExact && bExact) return 1;
+
+      const aStarts =
+        aTitle.startsWith(query) ||
+        aOriginal.startsWith(query);
+
+      const bStarts =
+        bTitle.startsWith(query) ||
+        bOriginal.startsWith(query);
+
+      if (aStarts && !bStarts) return -1;
+      if (!aStarts && bStarts) return 1;
+
+      return aTitle.localeCompare(bTitle);
+    })
     .slice(0, 12);
 
   if (!matchingFilms.length) {
@@ -568,6 +589,7 @@ searchInput.addEventListener("keydown", event => {
     suggestions.classList.remove("active");
   }
 });
+
 /* --------------------------------------------------
    COMPARISON HELPERS
 -------------------------------------------------- */
@@ -708,7 +730,6 @@ function compareActors(guessFilm, answerFilm) {
     answerCast
   );
 
-  // Every cast member matches.
   const allCastMatch =
     guessCast.length > 0 &&
     answerCast.length > 0 &&
@@ -723,7 +744,6 @@ function compareActors(guessFilm, answerFilm) {
     };
   }
 
-  // Some actors match.
   if (commonActors.length > 0) {
     return {
       status: "exact",
@@ -732,7 +752,6 @@ function compareActors(guessFilm, answerFilm) {
     };
   }
 
-  // No actors match.
   return {
     status: "no-match",
     value: "-",
@@ -812,11 +831,11 @@ function renderGuess(guessFilm) {
   );
 
   row.appendChild(
-  createCell(
-    guessFilm.originalTitle || guessFilm.title || "Untitled",
-    getFilmId(guessFilm) === getFilmId(answer) ? "exact" : "no-match"
-  )
-);
+    createCell(
+      guessFilm.originalTitle || guessFilm.title || "Untitled",
+      getFilmId(guessFilm) === getFilmId(answer) ? "exact" : "no-match"
+    )
+  );
 
   row.appendChild(
     createCell(year.value, year.status, year.subtitle)
@@ -871,7 +890,6 @@ function selectGuess(film) {
 
   renderGuess(film);
 
-  // Save immediately after every guess.
   saveCurrentProgress(false, false);
 
   searchInput.value = "";
@@ -912,10 +930,10 @@ function showFinishedScreen(won) {
     won ? "YOU GOT IT!" : "GAME OVER!";
 
   const answerTitle = answer.originalTitle || answer.title || "Unknown Film";
-const answerYear = getYear(answer);
+  const answerYear = getYear(answer);
 
-document.getElementById("answer-title").textContent =
-  answerYear ? `${answerTitle} (${answerYear})` : answerTitle;
+  document.getElementById("answer-title").textContent =
+    answerYear ? `${answerTitle} (${answerYear})` : answerTitle;
 
   document.getElementById("end-description").textContent =
     won
@@ -955,8 +973,6 @@ function generateShareResult() {
     .slice(0, guesses.length);
 
   const pattern = rows.map(row => {
-    // Exclude FILM column.
-    // Share only the seven comparison categories.
     return Array.from(row.children)
       .slice(1, 8)
       .map(cell => {
@@ -1080,6 +1096,7 @@ function createShareModal() {
     }
   });
 }
+
 /* OPEN MODAL */
 
 function openShareModal() {
@@ -1168,7 +1185,6 @@ async function copyShareResult() {
 
 shareBtn.addEventListener("click", openShareModal);
 
-
 /* --------------------------------------------------
    PREVIOUS PUZZLES DRAWER
 -------------------------------------------------- */
@@ -1210,12 +1226,10 @@ function renderPreviousPuzzles() {
   const today = getLocalDateString();
   const tomorrow = getNextDateString(today);
 
-  // Only show past puzzles, today's puzzle, and tomorrow's puzzle.
   const visiblePuzzles = puzzles.filter(puzzle =>
     puzzle.date <= today || puzzle.date === tomorrow
   );
 
-  // Count every puzzle in the database, including future puzzles.
   const total = puzzles.length;
 
   const solved = puzzles.filter(puzzle => {
@@ -1323,6 +1337,7 @@ function renderPreviousPuzzles() {
       '<p class="archive-empty">No previous puzzles yet.</p>';
   }
 }
+
 /* --------------------------------------------------
    START GAME
 -------------------------------------------------- */

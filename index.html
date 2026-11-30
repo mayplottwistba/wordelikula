@@ -1,68 +1,94 @@
+
 <!DOCTYPE html>
-<html lang="en"> 
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#080808">
   <meta name="description" content="WORDelikula - A Filipino film guessing game.">
   <title>PelikuLARO | WordeLIKULA</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="./style.css">
 </head>
 <body>
 
   <header class="topbar">
+
     <div class="brand-group">
-      <a href="#" class="brand">WORD<span>ELIKULA</span></a>
-      <button id="howToPlayBtn" class="how-to-play-btn" type="button">
+      <a href="#" class="brand">
+        WORD<span>ELIKULA</span>
+      </a>
+
+      <button
+        id="howToPlayBtn"
+        class="how-to-play-btn"
+        type="button"
+      >
         HOW TO PLAY
       </button>
     </div>
+
     <a href="https://mayplottwistba.github.io/pelikularo/" class="back-link">
       ← BACK TO PELIKULARO
     </a>
+
   </header>
 
   <main class="game-container">
 
     <section class="game-intro">
+
       <div class="puzzle-heading-row">
-        <div id="puzzle-date" class="puzzle-date">LOADING PUZZLE...</div>
-        <button id="previousPuzzlesBtn" class="previous-btn" type="button">
+        <div id="puzzle-date" class="puzzle-date">
+          LOADING PUZZLE...
+        </div>
+
+        <button
+          id="previousPuzzlesBtn"
+          class="previous-btn"
+          type="button"
+        >
           PREVIOUS PUZZLES
         </button>
       </div>
     </section>
 
     <section class="search-section" id="search-section">
-      <div class="search-controls">
-        <div class="search-wrapper">
-          <input
-            type="text"
-            id="film-search"
-            placeholder="Search for a Filipino film..."
-            autocomplete="off"
-            disabled
-          >
-          <div id="suggestions" class="suggestions"></div>
-        </div>
 
-        <button
-          type="button"
-          id="giveUpBtn"
-          class="give-up-btn"
-          disabled
-        >
-          GIVE UP
-        </button>
-      </div>
+      <div class="search-controls">
+
+  <div class="search-wrapper">
+    <input
+      type="text"
+      id="film-search"
+      placeholder="Search for a Filipino film..."
+      autocomplete="off"
+      disabled
+    >
+
+    <div id="suggestions" class="suggestions"></div>
+  </div>
+
+  <button
+    type="button"
+    id="giveUpBtn"
+    class="give-up-btn"
+    disabled
+  >
+    GIVE UP
+  </button>
+
+</div>
 
       <p class="search-hint">
         Type a film title and select your guess.
       </p>
+
       <p id="message" class="message"></p>
+
     </section>
 
     <section id="win-section" class="win-section hidden">
+
       <div class="win-banner">
         <h2 id="end-heading">YOU GOT IT!</h2>
         <button id="shareBtn" type="button">SHARE</button>
@@ -74,18 +100,7 @@
         THE MYSTERY FILM WAS:
         <strong id="answer-title"></strong>
       </p>
-    </section>
 
-    <!-- UP NEXT CARD -->
-    <section
-      id="up-next-card"
-      class="up-next-card hidden"
-      aria-live="polite"
-    >
-      <div class="up-next-eyebrow">UP NEXT</div>
-      <h2 id="up-next-number">PUZZLE #---</h2>
-      <p id="up-next-date" class="up-next-date"></p>
-      <p id="up-next-unlock" class="up-next-unlock"></p>
     </section>
 
     <section class="guess-counter" style="display:none">
@@ -94,8 +109,11 @@
     </section>
 
     <section class="grid-section">
+
       <div class="table-scroll">
+
         <table class="results-table">
+
           <colgroup>
             <col class="film-col">
             <col class="year-col">
@@ -121,24 +139,30 @@
           </thead>
 
           <tbody id="results-body"></tbody>
+
         </table>
+
       </div>
+
     </section>
 
   </main>
 
   <!-- HOW TO PLAY MODAL -->
+
   <div
     id="howToPlayOverlay"
     class="how-to-play-overlay"
     aria-hidden="true"
   >
+
     <div
       class="how-to-play-modal"
       role="dialog"
       aria-modal="true"
       aria-labelledby="howToPlayTitle"
     >
+
       <button
         id="closeHowToPlay"
         class="how-to-play-close"
@@ -151,30 +175,39 @@
       <div class="how-to-play-content">
 
         <section class="instruction-section">
+
           <h3>01 / THE OBJECTIVE</h3>
+
           <p>
             Guess the mystery Filipino film by
             selecting films from the database.
           </p>
+
           <p>
             Each guess reveals how closely your selected film
             matches the mystery film across different categories.
           </p>
+
         </section>
 
         <section class="instruction-section">
+
           <h3>02 / MAKE YOUR GUESSES</h3>
+
           <p>
             Type a Filipino film title in the search bar and
             select your answer from the suggestions.
           </p>
+
           <p>
             Check the results grid after every guess.
             Use the colored clues to narrow down your next guess.
           </p>
+
         </section>
 
         <section class="instruction-section">
+
           <h3>03 / COLOR CLUES</h3>
 
           <div class="instruction-color-list">
@@ -196,19 +229,30 @@
             </div>
 
             <div class="instruction-color-item">
-              <div class="instruction-color near"></div>
-              <div>
-                <strong>NEAR</strong>
-                <p><strong>RUNTIME:</strong> More than ±10 minutes. Within ±20 minutes</p>
-                <p><strong>YEAR:</strong> Within ±3 years</p>
-              </div>
-            </div>
+  <div class="instruction-color near"></div>
+  <div>
+    <strong>NEAR</strong>
+    <p><strong>RUNTIME:</strong> More than ±10 minutes. Within ±20 minutes</p>
+    <p><strong>YEAR:</strong> Within ±3 years</p>
+  </div>
+</div>
+
+            <div class="instruction-color-item">
+  <div class="instruction-color close"></div>
+  <div>
+    <strong>CLOSE</strong>
+    <p><strong>RUNTIME:</strong> Within ±10 minutes</p>
+  </div>
+</div>
 
           </div>
+
         </section>
 
         <section class="instruction-section">
+
           <h3>04 / COMMON ACTOR</h3>
+
           <p>
             This column identifies actors shared between your
             guessed film and the mystery film.
@@ -230,15 +274,19 @@
               <span>No common actors found.</span>
             </div>
           </div>
+
         </section>
 
         <section class="instruction-section">
+
           <h3>05 / SOLVE THE PUZZLE</h3>
+
           <p>
             Use the clues from every guess to identify the
             mystery film. Once you get it right, your results
             will be revealed and you can share them with friends!
           </p>
+
         </section>
 
       </div>
@@ -247,14 +295,19 @@
         <span>WORD<span>ELIKULA</span></span>
         <button id="gotItBtn" type="button">GOT IT!</button>
       </div>
+
     </div>
+
   </div>
 
-  <!-- PREVIOUS PUZZLES DRAWER -->
+  <!-- Previous Puzzles Drawer -->
+
   <div id="drawerOverlay" class="drawer-overlay"></div>
 
   <aside id="previousPuzzlesDrawer" class="previous-drawer">
+
     <div class="drawer-header">
+
       <div>
         <span class="drawer-eyebrow">YOUR PUZZLE LIBRARY</span>
         <h2>Previous Puzzles</h2>
@@ -267,9 +320,11 @@
         type="button"
         aria-label="Close drawer"
       >×</button>
+
     </div>
 
     <div class="drawer-stats">
+
       <div class="drawer-stat">
         <strong id="totalPuzzles">0</strong>
         <span>PUZZLES</span>
@@ -279,14 +334,17 @@
         <strong id="solvedPuzzles">0</strong>
         <span>SOLVED</span>
       </div>
+
     </div>
 
     <div id="previousPuzzleList" class="previous-puzzle-list"></div>
+
   </aside>
 
   <script src="./script.js"></script>
 
   <!-- HOW TO PLAY JAVASCRIPT -->
+
   <script>
     const howToPlayBtn = document.getElementById("howToPlayBtn");
     const howToPlayOverlay = document.getElementById("howToPlayOverlay");
@@ -308,7 +366,9 @@
     }
 
     howToPlayBtn.addEventListener("click", openHowToPlay);
+
     closeHowToPlay.addEventListener("click", closeHowToPlayModal);
+
     gotItBtn.addEventListener("click", closeHowToPlayModal);
 
     howToPlayOverlay.addEventListener("click", function(event) {

@@ -1308,7 +1308,7 @@ body {
 ========================================= */
 
 .puzzle-heading-row {
-  width: 100%;
+  width: 40%;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1395,7 +1395,7 @@ body {
 
   .puzzle-heading-row {
     gap: 10px;
-    margin-bottom: 25px;
+    margin-bottom: 20px !important;
   }
 
   .puzzle-date {
@@ -1441,7 +1441,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  width: 100%;
+  width: 40%;
   gap: 20px;
 }
 
@@ -1480,7 +1480,7 @@ body {
 ========================================= */
 
 .puzzle-heading-row {
-  width: 100%;
+  width: 40%;
   max-width: 1250px;
   margin: 0 auto 35px;
   padding: 0 10px;

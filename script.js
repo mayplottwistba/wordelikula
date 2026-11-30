@@ -779,11 +779,11 @@ function renderGuess(guessFilm) {
   );
 
   row.appendChild(
-    createCell(
-      guessFilm.originalTitle || guessFilm.title || "Untitled",
-      "no-match"
-    )
-  );
+  createCell(
+    guessFilm.originalTitle || guessFilm.title || "Untitled",
+    getFilmId(guessFilm) === getFilmId(answer) ? "exact" : "no-match"
+  )
+);
 
   row.appendChild(
     createCell(year.value, year.status, year.subtitle)

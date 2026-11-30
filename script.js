@@ -1,8 +1,7 @@
 const FILMS_URL = "data/films.json";
 const API_BASE_URL = "https://pelikunek-api.vergeljoseph-g-m.workers.dev";
 
-const MAX_GUESSES = 8; 
-
+const MAX_GUESSES = 8;
 const STORAGE_KEY = "wordelikula_progress_v1";
 
 let films = [];
@@ -28,7 +27,6 @@ const winSection = document.getElementById("win-section");
 
 const guessCountElement = document.getElementById("guess-count");
 const puzzleDateElement = document.getElementById("puzzle-date");
-
 const giveUpBtn = document.getElementById("giveUpBtn");
 
 /* --------------------------------------------------
@@ -160,7 +158,6 @@ function formatDate(dateString) {
 
 /* --------------------------------------------------
    PHILIPPINE DATE / TIME
-   Daily puzzle changes at 12:00 AM GMT+8.
 -------------------------------------------------- */
 
 function getLocalDateString() {
@@ -213,8 +210,6 @@ async function fetchWordelikulaToday() {
 
   if (!data.puzzle) return null;
 
-  // The Worker may include the next puzzle's public metadata.
-  // Never expect or expose its film ID before release.
   upcomingPuzzle = data.upcoming && data.upcoming.date
     ? {
         puzzle_number: Number(data.upcoming.puzzle_number),
@@ -247,7 +242,6 @@ async function fetchWordelikulaArchive() {
     throw new Error("Invalid response from Wordelikula archive API.");
   }
 
-  // Archive intentionally contains metadata only, never film IDs.
   return data.puzzles.map(puzzle => ({
     puzzle_number: Number(puzzle.puzzle_number),
     date: puzzle.date
@@ -293,7 +287,6 @@ async function fetchWordelikulaPuzzleByDate(date) {
 function getUpNextCard() {
   let card = document.getElementById("up-next-card");
 
-  // Create the card if it is not already present in the HTML.
   if (!card && winSection) {
     card = document.createElement("section");
     card.id = "up-next-card";
@@ -306,6 +299,7 @@ function getUpNextCard() {
 
 function hideUpNextCard() {
   const card = document.getElementById("up-next-card");
+
   if (card) {
     card.classList.add("hidden");
     card.innerHTML = "";
@@ -321,8 +315,6 @@ function renderUpNextCard(won) {
     Boolean(currentPuzzle && dailyPuzzleDate) &&
     currentPuzzle.date === dailyPuzzleDate;
 
-  // Only a win on the current daily puzzle unlocks the preview.
-  // Archive wins, GIVE UP, and failed games must never show it.
   if (!won || !isTodayPuzzle || !upcomingPuzzle || !upcomingPuzzle.date) {
     hideUpNextCard();
     return;
@@ -390,12 +382,10 @@ async function initializeGame() {
       return;
     }
 
-    // Use the server-returned puzzle date, not the device clock.
     activeCalendarDate = latestPuzzle.date;
     dailyPuzzleDate = latestPuzzle.date;
     hideUpNextCard();
 
-    // Keep the latest full puzzle in memory for the current session.
     const archiveIndex = puzzles.findIndex(
       puzzle => puzzle.date === latestPuzzle.date
     );
@@ -424,7 +414,6 @@ async function initializeGame() {
     if (giveUpBtn) giveUpBtn.disabled = true;
   }
 }
-
 /* --------------------------------------------------
    SAVE PROGRESS
 -------------------------------------------------- */
@@ -460,8 +449,6 @@ async function loadPuzzle(puzzle) {
   hideUpNextCard();
 
   try {
-    // Archive entries contain only puzzle number and date.
-    // Retrieve the film ID from the Worker only when that puzzle is selected.
     if (!puzzle.filmId && !puzzle.film_id) {
       message.textContent = "Loading selected puzzle...";
       searchInput.disabled = true;
@@ -548,16 +535,13 @@ async function loadPuzzle(puzzle) {
 function restoreProgress(puzzle) {
   const storage = getStorage();
   const key = getPuzzleKey(puzzle);
-
   const progress = storage[key];
 
   if (!progress) return;
 
-  // Old saved records without a version are treated as version 1.
   const currentVersion = puzzle.version || 1;
   const savedVersion = progress.version || 1;
 
-  // Reset progress if the puzzle version changed.
   if (savedVersion !== currentVersion) {
     delete storage[key];
     saveStorage(storage);
@@ -600,20 +584,16 @@ function restoreProgress(puzzle) {
     if (!savedFilm || guesses.length >= MAX_GUESSES) return;
 
     guesses.push(savedFilm);
-
     renderGuess(savedFilm);
   });
 
   guessCountElement.textContent = guesses.length;
 
-  // Restore a completed puzzle, including one ended by GIVE UP.
   if (progress.completed) {
     finishReason = progress.reason || "";
 
-    // Repair inconsistent records where a correct answer was not saved as solved.
     if (guesses.length > 0) {
       const lastGuess = guesses[guesses.length - 1];
-
       const actuallyWon =
         getFilmId(lastGuess) === getFilmId(answer);
 
@@ -634,7 +614,6 @@ function restoreProgress(puzzle) {
     return;
   }
 
-  // Repair incomplete records if the final saved guess is correct.
   if (guesses.length > 0) {
     const lastGuess = guesses[guesses.length - 1];
 
@@ -644,7 +623,6 @@ function restoreProgress(puzzle) {
     }
   }
 
-  // Finish the game if all guesses were already used.
   if (guesses.length >= MAX_GUESSES) {
     finishGame(false);
   }
@@ -662,9 +640,7 @@ function renderEmptyRows() {
 
     for (let j = 0; j < 8; j++) {
       const cell = document.createElement("td");
-
       cell.innerHTML = "&nbsp;";
-
       row.appendChild(cell);
     }
 
@@ -700,9 +676,6 @@ searchInput.addEventListener("input", () => {
         philippine.includes(query)
       );
     })
-
-    // Keep already-guessed films visible.
-    // Exact title matches appear first.
     .sort((a, b) => {
       const aTitle = normalize(a.title);
       const bTitle = normalize(b.title);
@@ -737,7 +710,6 @@ searchInput.addEventListener("input", () => {
     empty.textContent = "No films found.";
 
     suggestions.appendChild(empty);
-
     suggestions.classList.add("active");
 
     return;
@@ -1059,7 +1031,6 @@ function renderGuess(guessFilm) {
     createCell(production.value, production.status, production.subtitle)
   );
 }
-
 /* --------------------------------------------------
    SELECT GUESS
 -------------------------------------------------- */
@@ -1177,23 +1148,9 @@ function finishGame(won, reason = "") {
   renderPreviousPuzzles();
 }
 
-/* =========================================
-   WORDelikula SHARE RESULTS
-========================================= */
-
-const shareBtn = document.getElementById("shareBtn");
-
-const shareColors = {
-  exact: "🟩",
-  close: "🟨",
-  near: "🟧",
-  "no-match": "⬛"
-};
-
-
-/* =========================================
-   WORDelikula SHARE RESULTS
-========================================= */
+/* --------------------------------------------------
+   SHARE RESULTS
+-------------------------------------------------- */
 
 function generateShareResult() {
   if (!currentPuzzle || !answer) return "";
@@ -1242,7 +1199,7 @@ function generateShareResult() {
     `Guesses: ${guesses.length}/${MAX_GUESSES}`,
     resultMessage,
     "",
-    "https://mayplottwistba.github.io/wordelikula/"
+    "https://mayplottwistba.github.io/pelikularo/"
   ].join("\n");
 }
 
@@ -1255,118 +1212,69 @@ function createShareModal() {
 
   overlay = document.createElement("div");
   overlay.id = "shareModalOverlay";
-
-  overlay.style.cssText = `
-    position: fixed;
-    inset: 0;
-    z-index: 99999;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    background: rgba(0,0,0,.8);
-  `;
+  overlay.className = "share-modal-overlay";
 
   overlay.innerHTML = `
-    <div style="
-      position: relative;
-      width: 100%;
-      max-width: 480px;
-      padding: 28px;
-      background: #171717;
-      color: #ffffff;
-      border: 1px solid #444;
-      border-radius: 14px;
-      font-family: Arial, sans-serif;
-      box-sizing: border-box;
-    ">
+    <div class="share-modal">
 
-      <button id="closeShareModal" type="button" style="
-        position: absolute;
-        top: 12px;
-        right: 16px;
-        border: 0;
-        background: transparent;
-        color: white;
-        font-size: 28px;
-        cursor: pointer;
-      ">×</button>
+      <div class="share-modal-eyebrow">
+        SHOW OFF YOUR RESULTS
+      </div>
 
-      <div style="
-        color: #20cdb7;
-        font-size: 11px;
-        font-weight: bold;
-        letter-spacing: 3px;
-        margin-bottom: 8px;
-      ">WORDelikula</div>
+      <h2 class="share-modal-title">
+        Share Results
+      </h2>
 
-      <h2 style="
-        margin: 0 0 8px;
-        font-size: 24px;
-      ">Share Results</h2>
+      <p class="share-modal-description">
+        Copy your results and challenge your friends!
+      </p>
 
-      <p style="
-        color: #aaa;
-        font-size: 13px;
-        margin: 0 0 18px;
-      ">Copy your results and challenge your friends!</p>
+      <button
+        type="button"
+        class="share-modal-close"
+        id="closeShareModal"
+        aria-label="Close"
+      >×</button>
 
-      <textarea
-        id="shareResultText"
-        readonly
-        style="
-          width: 100%;
-          min-height: 180px;
-          resize: vertical;
-          box-sizing: border-box;
-          padding: 14px;
-          background: #080808;
-          color: white;
-          border: 1px solid #444;
-          border-radius: 8px;
-          font-family: monospace;
-          font-size: 13px;
-          line-height: 1.6;
-        "
-      ></textarea>
+      <div class="share-result-wrapper">
+        <textarea
+          class="share-result-text"
+          id="shareResultText"
+          readonly
+          spellcheck="false"
+        ></textarea>
 
-      <button id="copyShareResult" type="button" style="
-        width: 100%;
-        margin-top: 14px;
-        padding: 13px;
-        border: 0;
-        border-radius: 7px;
-        background: #20cdb7;
-        color: #080808;
-        font-size: 13px;
-        font-weight: bold;
-        letter-spacing: 1px;
-        cursor: pointer;
-      ">COPY RESULTS</button>
+        <button
+          type="button"
+          class="share-copy-btn"
+          id="copyShareResult"
+          aria-label="Copy results"
+          title="Copy results"
+        >
+          COPY
+        </button>
+      </div>
 
-      <p id="shareModalStatus" style="
-        margin: 12px 0 0;
-        color: #aaa;
-        font-size: 12px;
-        text-align: center;
-      ">Ready to copy!</p>
+      <div class="share-modal-footer" id="shareModalStatus">
+        Ready to copy!
+      </div>
 
     </div>
   `;
 
   document.body.appendChild(overlay);
 
-  overlay.addEventListener("click", event => {
-    if (event.target === overlay) {
-      closeShareModal();
-    }
-  });
-
   document.getElementById("closeShareModal")
     .addEventListener("click", closeShareModal);
 
   document.getElementById("copyShareResult")
     .addEventListener("click", copyShareResult);
+
+  overlay.addEventListener("click", event => {
+    if (event.target === overlay) {
+      closeShareModal();
+    }
+  });
 
   return overlay;
 }
@@ -1381,15 +1289,13 @@ function openShareModal() {
 
   const overlay = createShareModal();
 
-  const textarea = document.getElementById("shareResultText");
-  const status = document.getElementById("shareModalStatus");
+  document.getElementById("shareResultText").value =
+    generateShareResult();
 
-  textarea.value = generateShareResult();
-  status.textContent = "Ready to copy!";
+  document.getElementById("shareModalStatus").textContent =
+    "Ready to copy!";
 
-  overlay.style.display = "flex";
-
-  document.body.style.overflow = "hidden";
+  overlay.classList.add("active");
 }
 
 /* CLOSE SHARE MODAL */
@@ -1398,10 +1304,8 @@ function closeShareModal() {
   const overlay = document.getElementById("shareModalOverlay");
 
   if (overlay) {
-    overlay.style.display = "none";
+    overlay.classList.remove("active");
   }
-
-  document.body.style.overflow = "";
 }
 
 /* COPY RESULTS */
@@ -1436,11 +1340,12 @@ async function copyShareResult() {
     textarea.focus();
     textarea.select();
 
-    status.textContent = "Select the text above and copy it manually.";
+    status.textContent =
+      "Select the text above and copy it manually.";
   }
 }
 
-/* CONNECT SHARE BUTTON */
+/* SHARE BUTTON */
 
 const shareBtn = document.getElementById("shareBtn");
 
@@ -1450,227 +1355,49 @@ if (shareBtn) {
   console.error('WORDelikula: #shareBtn was not found.');
 }
 
-/* CLOSE MODAL WITH ESCAPE */
+/* CLOSE SHARE MODAL WITH ESCAPE */
 
 document.addEventListener("keydown", event => {
   if (
     event.key === "Escape" &&
-    document.getElementById("shareModalOverlay")?.style.display === "flex"
+    document.getElementById("shareModalOverlay")?.classList.contains("active")
   ) {
     closeShareModal();
   }
 });
-
-/* CREATE MODAL */
-
-function createShareModal() {
-  if (document.getElementById("shareModalOverlay")) return;
-
-  const overlay = document.createElement("div");
-
-  overlay.id = "shareModalOverlay";
-  overlay.className = "share-modal-overlay";
-
-  overlay.innerHTML = `
-    <div class="share-modal">
-
-      <div class="share-modal-eyebrow">
-        SHOW OFF YOUR RESULTS
-      </div>
-
-      <h2 class="share-modal-title">
-        Share Results
-      </h2>
-
-      <p class="share-modal-description">
-        Copy your results and challenge your friends!
-      </p>
-
-      <button
-        type="button"
-        class="share-modal-close"
-        id="closeShareModal"
-        aria-label="Close"
-      >
-        ×
-      </button>
-
-      <div class="share-result-wrapper">
-
-        <textarea
-          class="share-result-text"
-          id="shareResultText"
-          readonly
-          spellcheck="false"
-        ></textarea>
-
-        <button
-          type="button"
-          class="share-copy-btn"
-          id="copyShareResult"
-          aria-label="Copy results"
-          title="Copy results"
-        >
-          <svg
-            width="23"
-            height="23"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <rect x="8" y="8" width="13" height="13" rx="2"/>
-            <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>
-          </svg>
-        </button>
-
-      </div>
-
-      <div class="share-modal-footer" id="shareModalStatus">
-        Ready to copy!
-      </div>
-
-    </div>
-  `;
-
-  document.body.appendChild(overlay);
-
-  document.getElementById("closeShareModal")
-    .addEventListener("click", closeShareModal);
-
-  overlay.addEventListener("click", event => {
-    if (event.target === overlay) {
-      closeShareModal();
-    }
-  });
-
-  document.getElementById("copyShareResult")
-    .addEventListener("click", copyShareResult);
-
-  document.addEventListener("keydown", event => {
-    if (event.key === "Escape") {
-      closeShareModal();
-    }
-  });
-}
-
-/* OPEN MODAL */
-
-function openShareModal() {
-  if (!currentPuzzle || !answer || !gameEnded) return;
-
-  createShareModal();
-
-  const overlay = document.getElementById("shareModalOverlay");
-
-  const textarea = document.getElementById("shareResultText");
-
-  const status = document.getElementById("shareModalStatus");
-
-  const copyButton = document.getElementById("copyShareResult");
-
-  textarea.value = generateShareResult();
-
-  status.textContent = "Ready to copy!";
-
-  copyButton.classList.remove("copied");
-
-  overlay.classList.add("active");
-}
-
-/* CLOSE MODAL */
-
-function closeShareModal() {
-  const overlay = document.getElementById("shareModalOverlay");
-
-  if (overlay) {
-    overlay.classList.remove("active");
-  }
-}
-
-/* COPY RESULTS */
-
-async function copyShareResult() {
-  const textarea = document.getElementById("shareResultText");
-
-  const status = document.getElementById("shareModalStatus");
-
-  const copyButton = document.getElementById("copyShareResult");
-
-  const text = textarea.value;
-
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch {
-    textarea.focus();
-    textarea.select();
-
-    const copied = document.execCommand("copy");
-
-    if (!copied) {
-      status.textContent = "Unable to copy. Please select the text manually.";
-      return;
-    }
-  }
-
-  status.textContent = "Copied successfully!";
-
-  copyButton.classList.add("copied");
-
-  copyButton.innerHTML = "✓";
-
-  setTimeout(() => {
-    copyButton.innerHTML = `
-      <svg
-        width="23"
-        height="23"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      >
-        <rect x="8" y="8" width="13" height="13" rx="2"/>
-        <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>
-      </svg>
-    `;
-  }, 1800);
-}
-
-/* SHARE BUTTON */
-
-shareBtn.addEventListener("click", openShareModal);
-
 /* --------------------------------------------------
    PREVIOUS PUZZLES DRAWER
 -------------------------------------------------- */
 
 const drawer = document.getElementById("previousPuzzlesDrawer");
-const overlay = document.getElementById("drawerOverlay");
+const drawerOverlay = document.getElementById("drawerOverlay");
 
-document.getElementById("previousPuzzlesBtn").addEventListener(
-  "click",
-  () => {
+const previousPuzzlesBtn =
+  document.getElementById("previousPuzzlesBtn");
+
+const closeDrawerBtn =
+  document.getElementById("closeDrawerBtn");
+
+if (previousPuzzlesBtn) {
+  previousPuzzlesBtn.addEventListener("click", () => {
     renderPreviousPuzzles();
 
-    drawer.classList.add("active");
-    overlay.classList.add("active");
-  }
-);
+    if (drawer) drawer.classList.add("active");
+    if (drawerOverlay) drawerOverlay.classList.add("active");
+  });
+}
 
-document.getElementById("closeDrawerBtn").addEventListener(
-  "click",
-  closeDrawer
-);
+if (closeDrawerBtn) {
+  closeDrawerBtn.addEventListener("click", closeDrawer);
+}
 
-overlay.addEventListener("click", closeDrawer);
+if (drawerOverlay) {
+  drawerOverlay.addEventListener("click", closeDrawer);
+}
 
 function closeDrawer() {
-  drawer.classList.remove("active");
-  overlay.classList.remove("active");
+  if (drawer) drawer.classList.remove("active");
+  if (drawerOverlay) drawerOverlay.classList.remove("active");
 }
 
 /* --------------------------------------------------
@@ -1679,6 +1406,9 @@ function closeDrawer() {
 
 function renderPreviousPuzzles() {
   const list = document.getElementById("previousPuzzleList");
+
+  if (!list) return;
+
   const storage = getStorage();
 
   const visiblePuzzles = [...puzzles].sort(
@@ -1696,8 +1426,11 @@ function renderPreviousPuzzles() {
     );
   }).length;
 
-  document.getElementById("totalPuzzles").textContent = puzzles.length;
-  document.getElementById("solvedPuzzles").textContent = solved;
+  const totalPuzzles = document.getElementById("totalPuzzles");
+  const solvedPuzzles = document.getElementById("solvedPuzzles");
+
+  if (totalPuzzles) totalPuzzles.textContent = puzzles.length;
+  if (solvedPuzzles) solvedPuzzles.textContent = solved;
 
   list.innerHTML = "";
 
@@ -1710,9 +1443,7 @@ function renderPreviousPuzzles() {
       Array.isArray(progress.guessIds) &&
       progress.guessIds.length > 0;
 
-    const isCompleted =
-      progress?.completed;
-
+    const isCompleted = progress?.completed;
     const isSelected = currentPuzzle?.date === puzzle.date;
 
     const button = document.createElement("button");
@@ -1723,35 +1454,28 @@ function renderPreviousPuzzles() {
     if (isSelected) button.classList.add("selected");
 
     const info = document.createElement("div");
-
     info.className = "puzzle-info";
 
     const title = document.createElement("strong");
-
     title.textContent = `Puzzle #${puzzle.puzzle_number}`;
 
     const date = document.createElement("span");
-
     date.textContent = formatDate(puzzle.date);
 
     info.appendChild(title);
     info.appendChild(date);
 
     const status = document.createElement("span");
-
     status.className = "puzzle-status";
 
     if (isSolved) {
       status.textContent = "SOLVED · VIEW";
-
     } else if (isCompleted) {
       status.textContent = "FAILED · VIEW";
       status.classList.add("not-solved");
-
     } else if (progress?.guessIds?.length) {
       status.textContent = "IN PROGRESS";
       status.classList.add("not-solved");
-
     } else {
       status.textContent = "PLAY";
       status.classList.add("not-solved");
@@ -1781,13 +1505,17 @@ function renderPreviousPuzzles() {
 }
 
 /* --------------------------------------------------
-   START GAME / SERVER-SYNCHRONIZED DAILY REFRESH
+   START GAME
 -------------------------------------------------- */
 
 initializeGame();
 
-// Ask the Worker for the latest released puzzle periodically.
-// The device date is not used to decide which puzzle is available.
+/* --------------------------------------------------
+   SERVER-SYNCHRONIZED DAILY REFRESH
+-------------------------------------------------- */
+
+// The Worker decides which puzzle is available.
+// The player's device date is not used to unlock puzzles.
 
 async function checkForNewDailyPuzzle() {
   try {
@@ -1795,7 +1523,6 @@ async function checkForNewDailyPuzzle() {
 
     if (!latestPuzzle) return;
 
-    // Keep the server's upcoming metadata fresh even when today's date is unchanged.
     dailyPuzzleDate = latestPuzzle.date;
 
     if (latestPuzzle.date !== activeCalendarDate) {
@@ -1811,7 +1538,6 @@ async function checkForNewDailyPuzzle() {
           ...puzzles[archiveIndex],
           ...latestPuzzle
         };
-
       } else {
         puzzles.push({
           puzzle_number: latestPuzzle.puzzle_number,
@@ -1824,6 +1550,7 @@ async function checkForNewDailyPuzzle() {
       await loadPuzzle(latestPuzzle);
 
       renderPreviousPuzzles();
+
     } else if (
       gameEnded &&
       finishReason !== "give-up" &&
@@ -1831,8 +1558,13 @@ async function checkForNewDailyPuzzle() {
       currentPuzzle.date === dailyPuzzleDate
     ) {
       const lastGuess = guesses[guesses.length - 1];
-      const won = Boolean(lastGuess && answer &&
-        getFilmId(lastGuess) === getFilmId(answer));
+
+      const won = Boolean(
+        lastGuess &&
+        answer &&
+        getFilmId(lastGuess) === getFilmId(answer)
+      );
+
       renderUpNextCard(won);
     }
 

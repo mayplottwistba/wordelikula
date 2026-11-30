@@ -412,13 +412,19 @@ body {
 }
 
 .win-banner {
-  width: 100%;
+  width: 50%;
+  max-width: 600px;
   min-height: 82px;
-  padding: 20px 30px;
+  padding: 10px 10px;
+  font-size: 25px;
+
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 30px;
+
+  margin: 0 auto;
+
   border: 1px solid #383838;
   border-radius: 17px;
   background: #171717;
@@ -434,7 +440,7 @@ body {
 }
 
 #shareBtn {
-  padding: 17px 32px;
+      padding: 10px 20px;
   border: 2px solid white;
   border-radius: 12px;
   background: white;

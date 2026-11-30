@@ -1,112 +1,1140 @@
 
 /* =========================================
-   COMPACT WIN / UP NEXT SECTIONS
-   Overrides previous sizing without changing layout.
+   WORDelikula — MAIN STYLESHEET
 ========================================= */
 
-#win-section {
+:root {
+    --bg: #080808;
+    --surface: #171717;
+    --surface-light: #202020;
+    --border: #383838;
+    --text: #f5f5f5;
+    --muted: #b8b8b8;
+    --accent: #20cdb7;
+    --green: #176d38;
+    --yellow: #a58b19;
+    --orange: #a95c24;
+    --red: #a52e2e;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    min-height: 100%;
+    background: var(--bg);
+    scroll-behavior: smooth;
+}
+
+body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    overflow-x: hidden;
+}
+
+button,
+input,
+textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled,
+input:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* =========================================
+   TOP BAR
+========================================= */
+
+.topbar {
     width: 100%;
-    min-height: 0 !important;
-    margin: 12px auto 10px !important;
-    padding: 14px 12px !important;
-    border-radius: 12px;
+    min-height: 58px;
+    padding: 12px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    border-bottom: 1px solid var(--border);
+    background: #101010;
+}
+
+.brand-group {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.brand {
+    color: var(--text);
+    text-decoration: none;
+    font-size: 19px;
+    font-weight: 900;
+    letter-spacing: -0.8px;
+}
+
+.brand span,
+.how-to-play-footer span span {
+    color: var(--accent);
+}
+
+.how-to-play-btn {
+    padding: 8px 13px;
+    border: 1px solid #555;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--text);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    transition: 0.2s;
+}
+
+.how-to-play-btn:hover {
+    background: var(--accent);
+    color: #080808;
+    border-color: var(--accent);
+}
+
+.back-link {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+}
+
+.back-link:hover {
+    color: var(--accent);
+}
+
+/* =========================================
+   MAIN CONTAINER
+========================================= */
+
+.game-container {
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 22px 24px 40px;
+}
+
+/* =========================================
+   PUZZLE HEADER
+========================================= */
+
+.game-intro {
+    margin-bottom: 18px;
+}
+
+.puzzle-heading-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.puzzle-date {
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+}
+
+.previous-btn {
+    padding: 9px 14px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    transition: 0.2s;
+}
+
+.previous-btn:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #080808;
+}
+
+/* =========================================
+   SEARCH SECTION
+========================================= */
+
+.search-section {
+    width: 100%;
+    max-width: 700px;
+    margin: 0 auto 18px;
+    position: relative;
+    z-index: 5;
+}
+
+.search-controls {
+    display: flex;
+    align-items: stretch;
+    gap: 9px;
+}
+
+.search-wrapper {
+    flex: 1;
+    position: relative;
+    min-width: 0;
+}
+
+#film-search {
+    width: 100%;
+    height: 44px;
+    padding: 0 14px;
+    border: 1px solid #444;
+    border-radius: 6px;
+    outline: none;
+    background: #171717;
+    color: white;
+    font-size: 14px;
+}
+
+#film-search:focus {
+    border-color: var(--accent);
+}
+
+#film-search::placeholder {
+    color: #888;
+}
+
+.give-up-btn {
+    min-width: 100px;
+    padding: 0 16px;
+    border: 1px solid #b63a3a;
+    border-radius: 6px;
+    background: #a82d2d;
+    color: white;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    transition: 0.2s;
+}
+
+.give-up-btn:hover:not(:disabled) {
+    background: #d13d3d;
+}
+
+.search-hint {
+    margin-top: 9px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.message {
+    min-height: 18px;
+    margin-top: 8px;
+    color: var(--accent);
+    font-size: 12px;
+}
+
+/* =========================================
+   SEARCH SUGGESTIONS
+========================================= */
+
+.suggestions {
+    position: absolute;
+    top: calc(100% + 5px);
+    left: 0;
+    right: 0;
+    max-height: 300px;
+    overflow-y: auto;
+    border: 1px solid #444;
+    border-radius: 7px;
+    background: #191919;
+    z-index: 100;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+}
+
+.suggestions:empty {
+    display: none;
+}
+
+.suggestions > * {
+    padding: 12px 14px;
+    border-bottom: 1px solid #303030;
+    color: white;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.suggestions > *:hover {
+    background: #292929;
+    color: var(--accent);
+}
+
+/* =========================================
+   WIN SECTION — COMPACT
+========================================= */
+
+.win-section {
+    width: 100%;
+    margin: 12px 0 18px;
+    padding: 20px 16px;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: var(--surface);
     text-align: center;
 }
 
-#win-section h2,
-#win-section h1,
-#end-heading {
-    font-size: 23px !important;
-    line-height: 1.15 !important;
-    letter-spacing: 1px !important;
-    margin: 0 0 7px !important;
-}
-
-#win-section p,
-#end-description {
-    font-size: 12px !important;
-    line-height: 1.4 !important;
-    margin: 4px 0 !important;
-}
-
-#answer-title {
-    font-size: 18px !important;
-    line-height: 1.25 !important;
-    margin: 9px 0 2px !important;
-}
-
 .win-banner {
-    gap: 7px !important;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 22px;
+    margin-bottom: 10px;
+}
+
+#end-heading {
+    color: var(--accent);
+    font-size: 30px;
+    line-height: 1.15;
+    font-weight: 900;
+    letter-spacing: 1px;
 }
 
 #shareBtn {
-    min-width: 88px !important;
-    min-height: 34px !important;
-    margin: 0 0 5px 8px !important;
-    padding: 8px 18px !important;
-    border-radius: 8px;
-    font-size: 10px !important;
-    letter-spacing: .7px !important;
+    min-width: 105px;
+    padding: 11px 22px;
+    border: none;
+    border-radius: 9px;
+    background: #fff;
+    color: #080808;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    transition: 0.2s;
 }
 
-/* UP NEXT CARD */
-#up-next-card,
+#shareBtn:hover {
+    background: var(--accent);
+    transform: translateY(-1px);
+}
+
+#end-description {
+    margin: 8px 0;
+    color: #c8c8c8;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.answer-line {
+    margin-top: 8px;
+    color: #c8c8c8;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.answer-line strong {
+    display: block;
+    margin-top: 8px;
+    color: var(--accent);
+    font-size: 23px;
+    font-weight: 900;
+}
+
+/* =========================================
+   UP NEXT — COMPACT
+========================================= */
+
 .up-next-card {
-    width: min(100%, 650px) !important;
-    min-height: 0 !important;
-    margin: 10px auto 12px !important;
-    padding: 12px 14px !important;
-    border-radius: 11px;
+    width: min(100%, 700px);
+    margin: 0 auto 20px;
+    padding: 15px 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    text-align: center;
 }
 
 .up-next-eyebrow {
-    margin: 0 0 4px !important;
-    font-size: 9px !important;
-    letter-spacing: 2px !important;
+    margin-bottom: 7px;
+    color: var(--accent);
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 3px;
 }
 
-.up-next-title,
-#up-next-card h2,
-.up-next-card h2 {
-    margin: 2px 0 !important;
-    font-size: 15px !important;
-    line-height: 1.2 !important;
-    letter-spacing: 0 !important;
+#up-next-number {
+    margin: 0;
+    color: white;
+    font-size: 18px;
+    font-weight: 500;
 }
 
 .up-next-date {
-    margin: 3px 0 0 !important;
-    font-size: 11px !important;
-    line-height: 1.3 !important;
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: 14px;
 }
 
 .up-next-unlock {
-    margin: 6px 0 0 !important;
-    font-size: 9px !important;
-    line-height: 1.3 !important;
-    letter-spacing: .5px !important;
+    margin-top: 10px;
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
 }
 
-@media (max-width: 600px) {
-    #win-section {
-        margin: 8px auto !important;
-        padding: 12px 9px !important;
+/* =========================================
+   GUESS COUNTER
+========================================= */
+
+.guess-counter {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    margin: 12px 0;
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 1px;
+}
+
+.guess-counter strong {
+    color: var(--accent);
+    font-size: 17px;
+}
+
+/* =========================================
+   RESULTS TABLE
+========================================= */
+
+.grid-section {
+    width: 100%;
+    margin-top: 15px;
+}
+
+.table-scroll {
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: visible;
+    border-radius: 10px;
+    scrollbar-color: #555 #171717;
+    scrollbar-width: thin;
+}
+
+.results-table {
+    width: 100%;
+    min-width: 1050px;
+    border-collapse: separate;
+    border-spacing: 6px 7px;
+    table-layout: fixed;
+}
+
+.results-table th {
+    padding: 10px 7px;
+    color: #aaa;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.results-table td {
+    height: 90px;
+    padding: 9px 8px;
+    border: 1px solid #343434;
+    border-radius: 12px;
+    background: #202020;
+    color: white;
+    text-align: center;
+    vertical-align: middle;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+/* Column widths */
+
+.results-table .film-col {
+    width: 12%;
+}
+
+.results-table .year-col {
+    width: 8%;
+}
+
+.results-table .genre-col {
+    width: 11%;
+}
+
+.results-table .director-col {
+    width: 12%;
+}
+
+.results-table .writer-col {
+    width: 16%;
+}
+
+.results-table .runtime-col {
+    width: 9%;
+}
+
+.results-table .actor-col {
+    width: 13%;
+}
+
+.results-table .production-col {
+    width: 19%;
+}
+
+/* Cell status colors */
+
+.results-table td.exact,
+.results-table td.exact-match,
+.results-table td.correct {
+    background: #176d38;
+    border-color: #25894b;
+    color: white;
+}
+
+.results-table td.close {
+    background: #75631b;
+    border-color: #9c8523;
+    color: white;
+}
+
+.results-table td.near {
+    background: #875022;
+    border-color: #a96831;
+    color: white;
+}
+
+.results-table td.no-match,
+.results-table td.incorrect {
+    background: #252525;
+    border-color: #383838;
+    color: #eee;
+}
+
+/* Text inside result cells */
+
+.results-table td .cell-value {
+    display: block;
+    line-height: 1.25;
+}
+
+.results-table td .cell-subtitle {
+    display: block;
+    margin-top: 5px;
+    font-size: 10px;
+    line-height: 1.2;
+    opacity: 0.9;
+}
+
+/* =========================================
+   SHARE MODAL
+========================================= */
+
+#shareModalOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(0,0,0,0.82);
+}
+
+#shareModalOverlay > div {
+    width: 100%;
+    max-width: 450px;
+    padding: 25px;
+    border: 1px solid #444;
+    border-radius: 13px;
+    background: #171717;
+    color: white;
+}
+
+#shareResultText {
+    width: 100%;
+    min-height: 160px;
+    margin-top: 12px;
+    padding: 12px;
+    resize: vertical;
+    border: 1px solid #444;
+    border-radius: 7px;
+    outline: none;
+    background: #080808;
+    color: white;
+    font-family: monospace;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+#copyShareResult {
+    width: 100%;
+    margin-top: 12px;
+    padding: 12px;
+    border: none;
+    border-radius: 7px;
+    background: var(--accent);
+    color: #080808;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+
+#copyShareResult:hover {
+    background: #54e0d0;
+}
+
+/* =========================================
+   HOW TO PLAY MODAL
+========================================= */
+
+.how-to-play-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 5000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0,0,0,0.82);
+}
+
+.how-to-play-overlay.active {
+    display: flex;
+}
+
+.how-to-play-modal {
+    position: relative;
+    width: 100%;
+    max-width: 650px;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid #444;
+    border-radius: 13px;
+    background: #171717;
+}
+
+.how-to-play-modal > h2 {
+    padding: 22px 25px 15px;
+    color: var(--accent);
+    font-size: 23px;
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+
+.how-to-play-close {
+    position: absolute;
+    top: 13px;
+    right: 17px;
+    border: none;
+    background: transparent;
+    color: white;
+    font-size: 28px;
+    line-height: 1;
+}
+
+.how-to-play-content {
+    padding: 0 25px 20px;
+    overflow-y: auto;
+}
+
+.instruction-section {
+    padding: 15px 0;
+    border-top: 1px solid #333;
+}
+
+.instruction-section h3 {
+    margin-bottom: 9px;
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+}
+
+.instruction-section p {
+    margin: 5px 0;
+    color: #c6c6c6;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.instruction-color-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 13px;
+}
+
+.instruction-color-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.instruction-color {
+    width: 17px;
+    height: 17px;
+    flex: 0 0 17px;
+    margin-top: 2px;
+    border-radius: 4px;
+}
+
+.instruction-color.exact {
+    background: #176d38;
+}
+
+.instruction-color.close {
+    background: #a58b19;
+}
+
+.instruction-color.near {
+    background: #a95c24;
+}
+
+.instruction-color-item strong {
+    color: white;
+    font-size: 11px;
+}
+
+.actor-explanation {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.actor-example {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #bbb;
+    font-size: 12px;
+}
+
+.actor-example-label {
+    min-width: 110px;
+    padding: 7px;
+    border-radius: 5px;
+    background: #176d38;
+    color: white;
+    font-size: 10px;
+    font-weight: 800;
+    text-align: center;
+}
+
+.how-to-play-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 25px;
+    border-top: 1px solid #333;
+    background: #121212;
+}
+
+.how-to-play-footer > span {
+    color: white;
+    font-size: 14px;
+    font-weight: 900;
+}
+
+#gotItBtn {
+    padding: 10px 22px;
+    border: none;
+    border-radius: 6px;
+    background: var(--accent);
+    color: #080808;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+
+/* =========================================
+   PREVIOUS PUZZLES DRAWER
+========================================= */
+
+.drawer-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 6000;
+    visibility: hidden;
+    opacity: 0;
+    background: rgba(0,0,0,0.7);
+    transition: 0.25s;
+}
+
+.drawer-overlay.active {
+    visibility: visible;
+    opacity: 1;
+}
+
+.previous-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 6001;
+    width: min(420px, 90vw);
+    padding: 24px;
+    overflow-y: auto;
+    border-left: 1px solid #444;
+    background: #151515;
+    transform: translateX(100%);
+    transition: transform 0.3s ease;
+}
+
+.previous-drawer.active {
+    transform: translateX(0);
+}
+
+.drawer-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #333;
+}
+
+.drawer-eyebrow {
+    color: var(--accent);
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 2px;
+}
+
+.drawer-header h2 {
+    margin-top: 8px;
+    color: white;
+    font-size: 23px;
+}
+
+.drawer-header p {
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.drawer-close {
+    width: 32px;
+    height: 32px;
+    border: 1px solid #444;
+    border-radius: 50%;
+    background: transparent;
+    color: white;
+    font-size: 21px;
+}
+
+.drawer-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 18px 0;
+}
+
+.drawer-stat {
+    padding: 14px;
+    border: 1px solid #383838;
+    border-radius: 8px;
+    background: #202020;
+    text-align: center;
+}
+
+.drawer-stat strong {
+    display: block;
+    color: var(--accent);
+    font-size: 23px;
+}
+
+.drawer-stat span {
+    display: block;
+    margin-top: 4px;
+    color: #aaa;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.previous-puzzle-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.previous-puzzle-list > * {
+    padding: 13px;
+    border: 1px solid #383838;
+    border-radius: 7px;
+    background: #202020;
+    color: white;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.previous-puzzle-list > *:hover {
+    border-color: var(--accent);
+    background: #292929;
+}
+
+/* =========================================
+   BODY MODAL LOCK
+========================================= */
+
+body.modal-open {
+    overflow: hidden;
+}
+
+/* =========================================
+   RESPONSIVE — TABLET
+========================================= */
+
+@media (max-width: 900px) {
+    .game-container {
+        padding: 18px 14px 30px;
     }
 
-    #win-section h2,
-    #win-section h1,
+    .topbar {
+        padding: 12px 16px;
+    }
+
+    .results-table {
+        min-width: 1100px;
+    }
+
+    .win-section {
+        padding: 18px 12px;
+    }
+
     #end-heading {
-        font-size: 20px !important;
+        font-size: 27px;
     }
 
-    #answer-title {
-        font-size: 16px !important;
+    .answer-line strong {
+        font-size: 21px;
+    }
+}
+
+/* =========================================
+   RESPONSIVE — MOBILE
+========================================= */
+
+@media (max-width: 600px) {
+    .topbar {
+        min-height: 54px;
+        padding: 10px 12px;
+        flex-wrap: wrap;
     }
 
-    #up-next-card,
+    .brand-group {
+        gap: 9px;
+    }
+
+    .brand {
+        font-size: 16px;
+    }
+
+    .how-to-play-btn {
+        padding: 7px 9px;
+        font-size: 9px;
+    }
+
+    .back-link {
+        font-size: 9px;
+    }
+
+    .game-container {
+        padding: 15px 10px 25px;
+    }
+
+    .puzzle-heading-row {
+        align-items: center;
+    }
+
+    .puzzle-date {
+        font-size: 11px;
+    }
+
+    .previous-btn {
+        padding: 8px 9px;
+        font-size: 9px;
+    }
+
+    .search-controls {
+        gap: 6px;
+    }
+
+    #film-search {
+        height: 42px;
+        padding: 0 10px;
+        font-size: 12px;
+    }
+
+    .give-up-btn {
+        min-width: 78px;
+        padding: 0 9px;
+        font-size: 10px;
+    }
+
+    .win-section {
+        margin: 10px 0 14px;
+        padding: 16px 10px;
+        border-radius: 10px;
+    }
+
+    .win-banner {
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 8px;
+    }
+
+    #end-heading {
+        font-size: 23px;
+    }
+
+    #shareBtn {
+        min-width: 85px;
+        padding: 9px 14px;
+        font-size: 10px;
+    }
+
+    #end-description {
+        font-size: 12px;
+    }
+
+    .answer-line {
+        font-size: 11px;
+    }
+
+    .answer-line strong {
+        margin-top: 5px;
+        font-size: 19px;
+    }
+
     .up-next-card {
-        width: 100% !important;
-        margin: 8px auto !important;
-        padding: 10px 9px !important;
+        margin-bottom: 15px;
+        padding: 13px 10px;
+        border-radius: 9px;
+    }
+
+    .up-next-eyebrow {
+        font-size: 9px;
+    }
+
+    #up-next-number {
+        font-size: 16px;
+    }
+
+    .up-next-date {
+        font-size: 12px;
+    }
+
+    .up-next-unlock {
+        font-size: 9px;
+        line-height: 1.5;
+    }
+
+    .results-table {
+        min-width: 1000px;
+        border-spacing: 5px 6px;
+    }
+
+    .results-table th {
+        padding: 8px 5px;
+        font-size: 9px;
+    }
+
+    .results-table td {
+        height: 80px;
+        padding: 7px 5px;
+        border-radius: 8px;
+        font-size: 11px;
+    }
+
+    .results-table td .cell-subtitle {
+        font-size: 9px;
+    }
+
+    .how-to-play-overlay {
+        padding: 10px;
+    }
+
+    .how-to-play-modal {
+        max-height: 90vh;
+    }
+
+    .how-to-play-modal > h2 {
+        padding: 18px 17px 12px;
+        font-size: 19px;
+    }
+
+    .how-to-play-content {
+        padding: 0 17px 15px;
+    }
+
+    .instruction-section {
+        padding: 12px 0;
+    }
+
+    .instruction-section p {
+        font-size: 12px;
+    }
+
+    .how-to-play-footer {
+        padding: 12px 17px;
+    }
+
+    .previous-drawer {
+        padding: 18px;
+    }
+}
+
+/* =========================================
+   SMALL MOBILE
+========================================= */
+
+@media (max-width: 380px) {
+    .brand {
+        font-size: 14px;
+    }
+
+    .back-link {
+        font-size: 8px;
+    }
+
+    #end-heading {
+        font-size: 20px;
+    }
+
+    .win-banner {
+        gap: 8px;
+    }
+
+    #shareBtn {
+        min-width: 75px;
+        padding: 8px 10px;
+    }
+
+    .answer-line strong {
+        font-size: 17px;
     }
 }

@@ -1513,3 +1513,72 @@ body {
     padding: 10px 12px;
   }
 }
+/* =========================================
+   SEARCH BAR + GIVE UP BUTTON
+========================================= */
+
+.search-controls {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  width: 100%;
+}
+
+.search-controls .search-wrapper {
+  flex: 1;
+  min-width: 0;
+}
+
+.give-up-btn {
+  flex-shrink: 0;
+  min-width: 125px;
+  height: 60px;
+  padding: 0 22px;
+
+  background: #c62828;
+  color: #fff;
+
+  border: 1px solid #e53935;
+  border-radius: 16px;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1px;
+
+  cursor: pointer;
+  transition: all .2s ease;
+}
+
+.give-up-btn:hover:not(:disabled) {
+  background: #e53935;
+  border-color: #ff5252;
+  transform: translateY(-2px);
+}
+
+.give-up-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.give-up-btn:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+
+  .search-controls {
+    gap: 7px;
+  }
+
+  .give-up-btn {
+    min-width: 90px;
+    height: 54px;
+    padding: 0 12px;
+    font-size: 11px;
+    border-radius: 12px;
+  }
+
+}

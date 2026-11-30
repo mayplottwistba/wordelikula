@@ -1065,3 +1065,24 @@ button {
 body.modal-open {
     overflow: hidden;
 }
+/* REDUCE GUESSING CELL HEIGHT */
+#results-body tr {
+    height: 105px;
+}
+
+#results-body td {
+    height: 105px;
+    padding: 8px 7px;
+    vertical-align: middle;
+    line-height: 1.25;
+}
+
+#results-body .cell-value {
+    line-height: 1.25;
+}
+
+#results-body .cell-subtitle {
+    margin-top: 5px;
+    line-height: 1.15;
+    font-size: 11px;
+}

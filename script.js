@@ -273,6 +273,7 @@ function saveCurrentProgress(completed = false, solved = false) {
   const storage = getStorage();
 
   storage[getPuzzleKey(currentPuzzle)] = {
+    version: currentPuzzle.version || 1,
     completed,
     solved,
     guesses: guesses.length,
@@ -351,6 +352,39 @@ function restoreProgress(puzzle) {
 
   if (!progress) return;
 
+  // Check puzzle version.
+  // Old saved records without a version are treated as version 1.
+  const currentVersion = puzzle.version || 1;
+  const savedVersion = progress.version || 1;
+
+  // If the puzzle version changed, reset its saved progress.
+  if (savedVersion !== currentVersion) {
+    delete storage[key];
+    saveStorage(storage);
+
+    guesses = [];
+    gameEnded = false;
+
+    resultsBody.innerHTML = "";
+    guessCountElement.textContent = "0";
+
+    searchInput.disabled = false;
+    searchInput.value = "";
+
+    searchSection.classList.remove("hidden");
+    winSection.classList.add("hidden");
+
+    suggestions.innerHTML = "";
+    suggestions.classList.remove("active");
+
+    message.textContent = "";
+
+    renderEmptyRows();
+    renderPreviousPuzzles();
+
+    return;
+  }
+
   const savedGuessIds = Array.isArray(progress.guessIds)
     ? progress.guessIds
     : [];
@@ -370,8 +404,6 @@ function restoreProgress(puzzle) {
   guessCountElement.textContent = guesses.length;
 
   // Fix corrupted completion records.
-  // If a puzzle says SOLVED but has zero guesses,
-  // clear its broken record so the user can play again.
   if (progress.completed && guesses.length === 0) {
     delete storage[key];
 
@@ -390,7 +422,7 @@ function restoreProgress(puzzle) {
     return;
   }
 
-  // Also repair inconsistent guess counts.
+  // Repair inconsistent completed records.
   if (progress.completed && guesses.length > 0) {
     const lastGuess = guesses[guesses.length - 1];
 
@@ -422,6 +454,7 @@ function restoreProgress(puzzle) {
     }
   }
 
+  // Finish the game if all guesses were already used.
   if (guesses.length >= MAX_GUESSES) {
     finishGame(false);
   }

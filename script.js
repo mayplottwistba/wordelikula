@@ -281,7 +281,7 @@ async function fetchWordelikulaPuzzleByDate(date) {
 async function initializeGame() {
   try {
     puzzleDateElement.textContent = "LOADING PUZZLE...";
-    message.textContent = "Loading today's WORDelikula puzzle...";
+    message.textContent = "Loading today's WordeLIKULA puzzle...";
     searchInput.disabled = true;
 
     if (giveUpBtn) giveUpBtn.disabled = true;

@@ -1086,3 +1086,80 @@ body.modal-open {
     line-height: 1.15;
     font-size: 11px;
 }
+
+/* COMPACT WIN SCREEN */
+#win-section {
+    min-height: 0 !important;
+    padding: 24px 16px !important;
+    margin-bottom: 20px;
+}
+
+#win-section h1,
+#end-heading {
+    font-size: 30px !important;
+    margin: 0 0 12px !important;
+}
+
+#win-section p,
+#end-description {
+    font-size: 14px !important;
+    margin: 6px 0 !important;
+}
+
+#answer-title {
+    font-size: 23px !important;
+    margin: 20px 0 4px !important;
+}
+
+#shareBtn {
+    padding: 12px 28px !important;
+    min-height: 42px !important;
+    font-size: 13px !important;
+}
+
+/* COMPACT UP NEXT CARD */
+#up-next-card {
+    max-width: 800px;
+    min-height: 0 !important;
+    padding: 18px 16px !important;
+    margin: 0 auto 18px !important;
+}
+
+.up-next-eyebrow {
+    font-size: 11px !important;
+    margin-bottom: 8px !important;
+}
+
+.up-next-title {
+    font-size: 18px !important;
+    margin: 4px 0 !important;
+}
+
+.up-next-date {
+    font-size: 14px !important;
+    margin: 4px 0 !important;
+}
+
+.up-next-unlock {
+    font-size: 11px !important;
+    margin-top: 12px !important;
+}
+
+/* MOBILE */
+@media (max-width: 600px) {
+    #win-section {
+        padding: 20px 12px !important;
+    }
+
+    #end-heading {
+        font-size: 25px !important;
+    }
+
+    #answer-title {
+        font-size: 19px !important;
+    }
+
+    #up-next-card {
+        padding: 16px 12px !important;
+    }
+}

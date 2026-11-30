@@ -1049,11 +1049,6 @@ if (giveUpBtn) {
   giveUpBtn.addEventListener("click", () => {
     if (gameEnded || !currentPuzzle || !answer) return;
 
-    const confirmed = window.confirm(
-      "Are you sure you want to give up? The mystery film will be revealed and this puzzle will be marked as failed."
-    );
-
-    if (!confirmed) return;
 
     finishGame(false, "give-up");
   });

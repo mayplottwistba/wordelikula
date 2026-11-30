@@ -1592,3 +1592,25 @@ body {
   }
 
 }
+
+@media (max-width: 768px) {
+
+  .win-banner {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 12px 10px;
+    gap: 15px;
+    font-size: 20px;
+  }
+
+  .puzzle-heading-row {
+    width: 100%;
+    max-width: 100%;
+    padding: 0 12px;
+    margin: 0 auto 25px;
+    box-sizing: border-box;
+    gap: 12px;
+  }
+
+}

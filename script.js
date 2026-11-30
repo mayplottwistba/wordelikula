@@ -1,4 +1,3 @@
-
 const FILMS_URL = "data/films.json";
 const PUZZLES_URL = "data/puzzles.json";
 
@@ -13,6 +12,7 @@ let currentPuzzle = null;
 let guesses = [];
 let gameEnded = false;
 let currentPuzzleDate = "";
+let activeCalendarDate = "";
 
 const searchInput = document.getElementById("film-search");
 const suggestions = document.getElementById("suggestions");
@@ -174,6 +174,16 @@ function getLocalDateString() {
   return `${values.year}-${values.month}-${values.day}`;
 }
 
+function getNextDateString(dateString) {
+  const [year, month, day] = dateString.split("-").map(Number);
+
+  const nextDate = new Date(
+    Date.UTC(year, month - 1, day + 1)
+  );
+
+  return nextDate.toISOString().slice(0, 10);
+}
+
 /* --------------------------------------------------
    LOAD DATABASE
 -------------------------------------------------- */
@@ -216,7 +226,10 @@ async function initializeGame() {
 
     const today = getLocalDateString();
 
-    // Only load today's puzzle.
+    // Track the current Philippine date.
+    activeCalendarDate = today;
+
+    // Always load today's puzzle by default.
     currentPuzzle = puzzles.find(
       puzzle => puzzle.date === today
     );
@@ -522,7 +535,6 @@ searchInput.addEventListener("keydown", event => {
     suggestions.classList.remove("active");
   }
 });
-
 /* --------------------------------------------------
    COMPARISON HELPERS
 -------------------------------------------------- */
@@ -768,9 +780,9 @@ function renderGuess(guessFilm) {
 
   row.appendChild(
     createCell(
-  guessFilm.originalTitle || guessFilm.title || "Untitled",
-  "no-match"
-)
+      guessFilm.originalTitle || guessFilm.title || "Untitled",
+      "no-match"
+    )
   );
 
   row.appendChild(
@@ -867,7 +879,7 @@ function showFinishedScreen(won) {
     won ? "YOU GOT IT!" : "GAME OVER!";
 
   document.getElementById("answer-title").textContent =
-  answer.originalTitle || answer.title || "Unknown Film";
+    answer.originalTitle || answer.title || "Unknown Film";
 
   document.getElementById("end-description").textContent =
     won
@@ -886,7 +898,6 @@ function finishGame(won) {
 
   renderPreviousPuzzles();
 }
-
 
 /* =========================================
    WORDelikula SHARE RESULTS
@@ -1033,7 +1044,6 @@ function createShareModal() {
     }
   });
 }
-
 /* OPEN MODAL */
 
 function openShareModal() {
@@ -1162,7 +1172,14 @@ function renderPreviousPuzzles() {
   const storage = getStorage();
 
   const today = getLocalDateString();
+  const tomorrow = getNextDateString(today);
 
+  // Only show past puzzles, today's puzzle, and tomorrow's puzzle.
+  const visiblePuzzles = puzzles.filter(puzzle =>
+    puzzle.date <= today || puzzle.date === tomorrow
+  );
+
+  // Count every puzzle in the database, including future puzzles.
   const total = puzzles.length;
 
   const solved = puzzles.filter(puzzle => {
@@ -1178,12 +1195,11 @@ function renderPreviousPuzzles() {
   }).length;
 
   document.getElementById("totalPuzzles").textContent = total;
-
   document.getElementById("solvedPuzzles").textContent = solved;
 
   list.innerHTML = "";
 
-  [...puzzles].reverse().forEach(puzzle => {
+  [...visiblePuzzles].reverse().forEach(puzzle => {
     const progress = storage[getPuzzleKey(puzzle)];
 
     const isUpcoming = puzzle.date > today;
@@ -1217,22 +1233,18 @@ function renderPreviousPuzzles() {
     }
 
     const info = document.createElement("div");
-
     info.className = "puzzle-info";
 
     const title = document.createElement("strong");
-
     title.textContent = `Puzzle #${puzzle.puzzle_number}`;
 
     const date = document.createElement("span");
-
     date.textContent = formatDate(puzzle.date);
 
     info.appendChild(title);
     info.appendChild(date);
 
     const status = document.createElement("span");
-
     status.className = "puzzle-status";
 
     if (isUpcoming) {
@@ -1270,14 +1282,36 @@ function renderPreviousPuzzles() {
     list.appendChild(button);
   });
 
-  if (!puzzles.length) {
+  if (!visiblePuzzles.length) {
     list.innerHTML =
       '<p class="archive-empty">No previous puzzles yet.</p>';
   }
 }
-
 /* --------------------------------------------------
    START GAME
 -------------------------------------------------- */
 
 initializeGame();
+
+// Automatically switch to the new daily puzzle when
+// the Philippine date changes at midnight.
+setInterval(() => {
+  const today = getLocalDateString();
+
+  if (today !== activeCalendarDate) {
+    activeCalendarDate = today;
+    initializeGame();
+  }
+}, 30000);
+
+// Also check immediately when the user returns to the tab.
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) {
+    const today = getLocalDateString();
+
+    if (today !== activeCalendarDate) {
+      activeCalendarDate = today;
+      initializeGame();
+    }
+  }
+});

@@ -2,6 +2,7 @@ const FILMS_URL = "data/films.json";
 const API_BASE_URL = "https://pelikunek-api.vergeljoseph-g-m.workers.dev";
 
 const MAX_GUESSES = 8; 
+
 const STORAGE_KEY = "wordelikula_progress_v1";
 
 let films = [];

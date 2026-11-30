@@ -99,7 +99,7 @@ body {
 
 .puzzle-date {
   color: #d1d1d1;
-  font-size: 15px;
+  font-size: 13px !important;
   font-weight: 700;
   letter-spacing: 2px;
 }
@@ -467,11 +467,11 @@ body {
 .answer-line {
   margin: 14px 0;
   color: #aaa;
-  font-size: 14px;
+  font-size: 15px !important;
 }
 
 .answer-line strong {
-  color: white;
+  color: var(--yellow) !important;
 }
 
 .hidden {
@@ -1493,7 +1493,7 @@ body {
 }
 
 .puzzle-date {
-  font-size: 10px !important;
+ font-size: 13px !important;
   letter-spacing: 1.5px;
   margin: 0;
 }

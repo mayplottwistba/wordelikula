@@ -911,8 +911,11 @@ function showFinishedScreen(won) {
   document.getElementById("end-heading").textContent =
     won ? "YOU GOT IT!" : "GAME OVER!";
 
-  document.getElementById("answer-title").textContent =
-    answer.originalTitle || answer.title || "Unknown Film";
+  const answerTitle = answer.originalTitle || answer.title || "Unknown Film";
+const answerYear = getYear(answer);
+
+document.getElementById("answer-title").textContent =
+  answerYear ? `${answerTitle} (${answerYear})` : answerTitle;
 
   document.getElementById("end-description").textContent =
     won

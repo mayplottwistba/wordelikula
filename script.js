@@ -1189,18 +1189,33 @@ const shareColors = {
   "no-match": "⬛"
 };
 
+
+/* =========================================
+   WORDelikula SHARE RESULTS
+========================================= */
+
 function generateShareResult() {
+  if (!currentPuzzle || !answer) return "";
+
   const date = formatDate(currentPuzzle.date);
 
   const rows = Array.from(resultsBody.children)
     .slice(0, guesses.length);
 
+  const shareColors = {
+    exact: "🟩",
+    close: "🟨",
+    near: "🟧",
+    "no-match": "⬛"
+  };
+
   const pattern = rows.map(row => {
     return Array.from(row.children)
       .slice(1, 8)
       .map(cell => {
-        const status = ["exact", "close", "near", "no-match"]
-          .find(color => cell.classList.contains(color));
+        const status = Object.keys(shareColors).find(
+          color => cell.classList.contains(color)
+        );
 
         return shareColors[status] || "⬛";
       })
@@ -1208,8 +1223,7 @@ function generateShareResult() {
   }).join("\n");
 
   const won = guesses.length > 0 &&
-    getFilmId(guesses[guesses.length - 1]) ===
-    getFilmId(answer);
+    getFilmId(guesses[guesses.length - 1]) === getFilmId(answer);
 
   let resultMessage = "Better luck next time!";
 
@@ -1219,8 +1233,8 @@ function generateShareResult() {
     resultMessage = "I gave up! 🏳️";
   }
 
-  const result = [
-    `PelikuLARO | WordeLIKULA - ${date}`,
+  return [
+    `PelikuLARO | WORDelikula - ${date}`,
     "",
     pattern,
     "",
@@ -1228,10 +1242,223 @@ function generateShareResult() {
     resultMessage,
     "",
     "https://mayplottwistba.github.io/wordelikula/"
-  ];
-
-  return result.join("\n");
+  ].join("\n");
 }
+
+/* CREATE SHARE MODAL */
+
+function createShareModal() {
+  let overlay = document.getElementById("shareModalOverlay");
+
+  if (overlay) return overlay;
+
+  overlay = document.createElement("div");
+  overlay.id = "shareModalOverlay";
+
+  overlay.style.cssText = `
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0,0,0,.8);
+  `;
+
+  overlay.innerHTML = `
+    <div style="
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      padding: 28px;
+      background: #171717;
+      color: #ffffff;
+      border: 1px solid #444;
+      border-radius: 14px;
+      font-family: Arial, sans-serif;
+      box-sizing: border-box;
+    ">
+
+      <button id="closeShareModal" type="button" style="
+        position: absolute;
+        top: 12px;
+        right: 16px;
+        border: 0;
+        background: transparent;
+        color: white;
+        font-size: 28px;
+        cursor: pointer;
+      ">×</button>
+
+      <div style="
+        color: #20cdb7;
+        font-size: 11px;
+        font-weight: bold;
+        letter-spacing: 3px;
+        margin-bottom: 8px;
+      ">WORDelikula</div>
+
+      <h2 style="
+        margin: 0 0 8px;
+        font-size: 24px;
+      ">Share Results</h2>
+
+      <p style="
+        color: #aaa;
+        font-size: 13px;
+        margin: 0 0 18px;
+      ">Copy your results and challenge your friends!</p>
+
+      <textarea
+        id="shareResultText"
+        readonly
+        style="
+          width: 100%;
+          min-height: 180px;
+          resize: vertical;
+          box-sizing: border-box;
+          padding: 14px;
+          background: #080808;
+          color: white;
+          border: 1px solid #444;
+          border-radius: 8px;
+          font-family: monospace;
+          font-size: 13px;
+          line-height: 1.6;
+        "
+      ></textarea>
+
+      <button id="copyShareResult" type="button" style="
+        width: 100%;
+        margin-top: 14px;
+        padding: 13px;
+        border: 0;
+        border-radius: 7px;
+        background: #20cdb7;
+        color: #080808;
+        font-size: 13px;
+        font-weight: bold;
+        letter-spacing: 1px;
+        cursor: pointer;
+      ">COPY RESULTS</button>
+
+      <p id="shareModalStatus" style="
+        margin: 12px 0 0;
+        color: #aaa;
+        font-size: 12px;
+        text-align: center;
+      ">Ready to copy!</p>
+
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+
+  overlay.addEventListener("click", event => {
+    if (event.target === overlay) {
+      closeShareModal();
+    }
+  });
+
+  document.getElementById("closeShareModal")
+    .addEventListener("click", closeShareModal);
+
+  document.getElementById("copyShareResult")
+    .addEventListener("click", copyShareResult);
+
+  return overlay;
+}
+
+/* OPEN SHARE MODAL */
+
+function openShareModal() {
+  if (!currentPuzzle || !answer || !gameEnded) {
+    console.warn("Share is available after the game ends.");
+    return;
+  }
+
+  const overlay = createShareModal();
+
+  const textarea = document.getElementById("shareResultText");
+  const status = document.getElementById("shareModalStatus");
+
+  textarea.value = generateShareResult();
+  status.textContent = "Ready to copy!";
+
+  overlay.style.display = "flex";
+
+  document.body.style.overflow = "hidden";
+}
+
+/* CLOSE SHARE MODAL */
+
+function closeShareModal() {
+  const overlay = document.getElementById("shareModalOverlay");
+
+  if (overlay) {
+    overlay.style.display = "none";
+  }
+
+  document.body.style.overflow = "";
+}
+
+/* COPY RESULTS */
+
+async function copyShareResult() {
+  const textarea = document.getElementById("shareResultText");
+  const status = document.getElementById("shareModalStatus");
+
+  if (!textarea || !status) return;
+
+  const text = textarea.value;
+
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      textarea.focus();
+      textarea.select();
+
+      const copied = document.execCommand("copy");
+
+      if (!copied) {
+        throw new Error("Copy command failed.");
+      }
+    }
+
+    status.textContent = "COPIED SUCCESSFULLY!";
+
+  } catch (error) {
+    console.error("Copy failed:", error);
+
+    textarea.focus();
+    textarea.select();
+
+    status.textContent = "Select the text above and copy it manually.";
+  }
+}
+
+/* CONNECT SHARE BUTTON */
+
+const shareBtn = document.getElementById("shareBtn");
+
+if (shareBtn) {
+  shareBtn.addEventListener("click", openShareModal);
+} else {
+  console.error('WORDelikula: #shareBtn was not found.');
+}
+
+/* CLOSE MODAL WITH ESCAPE */
+
+document.addEventListener("keydown", event => {
+  if (
+    event.key === "Escape" &&
+    document.getElementById("shareModalOverlay")?.style.display === "flex"
+  ) {
+    closeShareModal();
+  }
+});
 
 /* CREATE MODAL */
 

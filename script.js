@@ -14,6 +14,8 @@ let gameEnded = false;
 let currentPuzzleDate = "";
 let activeCalendarDate = "";
 let finishReason = "";
+let dailyPuzzleDate = "";
+let upcomingPuzzle = null;
 
 const searchInput = document.getElementById("film-search");
 const suggestions = document.getElementById("suggestions");
@@ -210,6 +212,15 @@ async function fetchWordelikulaToday() {
 
   if (!data.puzzle) return null;
 
+  // The Worker may include the next puzzle's public metadata.
+  // Never expect or expose its film ID before release.
+  upcomingPuzzle = data.upcoming && data.upcoming.date
+    ? {
+        puzzle_number: Number(data.upcoming.puzzle_number),
+        date: String(data.upcoming.date)
+      }
+    : null;
+
   return {
     puzzle_number: Number(data.puzzle.puzzle_number),
     date: data.puzzle.date,
@@ -278,6 +289,55 @@ async function fetchWordelikulaPuzzleByDate(date) {
   };
 }
 
+function getUpNextCard() {
+  let card = document.getElementById("up-next-card");
+
+  // Create the card if it is not already present in the HTML.
+  if (!card && winSection) {
+    card = document.createElement("section");
+    card.id = "up-next-card";
+    card.className = "up-next-card hidden";
+    winSection.insertAdjacentElement("afterend", card);
+  }
+
+  return card;
+}
+
+function hideUpNextCard() {
+  const card = document.getElementById("up-next-card");
+  if (card) {
+    card.classList.add("hidden");
+    card.innerHTML = "";
+  }
+}
+
+function renderUpNextCard(won) {
+  const card = getUpNextCard();
+
+  if (!card) return;
+
+  const isTodayPuzzle =
+    Boolean(currentPuzzle && dailyPuzzleDate) &&
+    currentPuzzle.date === dailyPuzzleDate;
+
+  // Only a win on the current daily puzzle unlocks the preview.
+  // Archive wins, GIVE UP, and failed games must never show it.
+  if (!won || !isTodayPuzzle || !upcomingPuzzle || !upcomingPuzzle.date) {
+    hideUpNextCard();
+    return;
+  }
+
+  card.classList.remove("hidden");
+  card.innerHTML = `
+    <div class="up-next-eyebrow">UP NEXT</div>
+    <div class="up-next-title">PUZZLE #${upcomingPuzzle.puzzle_number}</div>
+    <div class="up-next-date">${formatDate(upcomingPuzzle.date)}</div>
+    <div class="up-next-unlock">
+      UNLOCKS ${formatDate(upcomingPuzzle.date).toUpperCase()} AT 12:00 AM PHT
+    </div>
+  `;
+}
+
 async function initializeGame() {
   try {
     puzzleDateElement.textContent = "LOADING PUZZLE...";
@@ -331,6 +391,8 @@ async function initializeGame() {
 
     // Use the server-returned puzzle date, not the device clock.
     activeCalendarDate = latestPuzzle.date;
+    dailyPuzzleDate = latestPuzzle.date;
+    hideUpNextCard();
 
     // Keep the latest full puzzle in memory for the current session.
     const archiveIndex = puzzles.findIndex(
@@ -393,6 +455,8 @@ function saveCurrentProgress(
 
 async function loadPuzzle(puzzle) {
   if (!puzzle) return;
+
+  hideUpNextCard();
 
   try {
     // Archive entries contain only puzzle number and date.
@@ -1049,7 +1113,6 @@ if (giveUpBtn) {
   giveUpBtn.addEventListener("click", () => {
     if (gameEnded || !currentPuzzle || !answer) return;
 
-
     finishGame(false, "give-up");
   });
 }
@@ -1096,6 +1159,8 @@ function showFinishedScreen(won, reason = "") {
   }
 
   document.getElementById("end-description").textContent = description;
+
+  renderUpNextCard(won);
 }
 
 function finishGame(won, reason = "") {
@@ -1502,8 +1567,12 @@ async function checkForNewDailyPuzzle() {
 
     if (!latestPuzzle) return;
 
+    // Keep the server's upcoming metadata fresh even when today's date is unchanged.
+    dailyPuzzleDate = latestPuzzle.date;
+
     if (latestPuzzle.date !== activeCalendarDate) {
       activeCalendarDate = latestPuzzle.date;
+      hideUpNextCard();
 
       const archiveIndex = puzzles.findIndex(
         puzzle => puzzle.date === latestPuzzle.date
@@ -1527,6 +1596,16 @@ async function checkForNewDailyPuzzle() {
       await loadPuzzle(latestPuzzle);
 
       renderPreviousPuzzles();
+    } else if (
+      gameEnded &&
+      finishReason !== "give-up" &&
+      currentPuzzle &&
+      currentPuzzle.date === dailyPuzzleDate
+    ) {
+      const lastGuess = guesses[guesses.length - 1];
+      const won = Boolean(lastGuess && answer &&
+        getFilmId(lastGuess) === getFilmId(answer));
+      renderUpNextCard(won);
     }
 
   } catch (error) {

@@ -98,8 +98,8 @@ function getDirectors(film) {
   return getNames(film.director || film.directors);
 }
 
-function getRating(film) {
-  return getNames(film.certification);
+function getWriters(film) {
+  return getNames(film.writers || film.writer);
 }
 
 function getCast(film) {
@@ -939,9 +939,9 @@ function renderGuess(guessFilm) {
     getDirectors(answer)
   );
 
-  const rating = compareList(
-    getRating(guessFilm),
-    getRating(answer)
+  const writer = compareList(
+    getWriters(guessFilm),
+    getWriters(answer)
   );
 
   const runtime = compareRuntime(
@@ -979,7 +979,7 @@ function renderGuess(guessFilm) {
   );
 
   row.appendChild(
-    createCell(rating.value, rating.status, rating.subtitle)
+    createCell(writer.value, writer.status, writer.subtitle)
   );
 
   row.appendChild(
